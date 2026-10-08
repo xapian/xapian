@@ -1,3 +1,64 @@
+up to: 5d71e2c40def36aa0f448b3fe2338830770c6d83
+
+Xapian-bindings 1.4.33 (UNRELEASED):
+
+Documentation:
+
+General:
+
+    bindings: Stop using deprecated $function
+    SWIG's $function was deprecated in 2008, and has been removed in
+    SWIG 4.4.0.  The replacement is the exactly equivalent (but better
+    named) $action, which was added in 2001.
+
+Packaging:
+
+Portability:
+
+CSharp:
+
+Java:
+
+Lua:
+
+Perl:
+
+PHP:
+
+Python:
+
+    Python/Python3: Add fixup for SWIG bug
+    The version of SWIG we use generates locking code for Python with
+    the wrong calls to release and unlock.  The bad code was introduced
+    in SWIG 4.2.0, which we started using in Xapian 1.4.25.  It's fixed
+    in SWIG 4.4.0, but upgrading to a new SWIG would be a much more
+    invasive fix.
+    Python 3.15 detects this and errors out, so this fixes compatibility
+    with Python 3.15.
+    Older versions don't complain but the director locking probably doesn't
+    work as intended.  Therefore we've applied the fix to the Python 2
+    bindings as well.
+    Reported by Maximiliano Curia in the Debian package.
+
+Python3:
+
+    Python/Python3: Add fixup for SWIG bug
+    The version of SWIG we use generates locking code for Python with
+    the wrong calls to release and unlock.  The bad code was introduced
+    in SWIG 4.2.0, which we started using in Xapian 1.4.25.  It's fixed
+    in SWIG 4.4.0, but upgrading to a new SWIG would be a much more
+    invasive fix.
+    Python 3.15 detects this and errors out, so this fixes compatibility
+    with Python 3.15.
+    Older versions don't complain but the director locking probably doesn't
+    work as intended.  Therefore we've applied the fix to the Python 2
+    bindings as well.
+    Reported by Maximiliano Curia in the Debian package.
+
+Ruby:
+
+Tcl:
+
 Xapian-bindings 1.4.32 (2026-08-13):
 
 Documentation:

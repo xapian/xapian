@@ -1,3 +1,31 @@
+up to: 93e50a36a995674243a696b2d662112ce342c92b
+
+    Fix MD5 of data > 4GB
+
+Omega 1.4.33 (2026-10-08):
+
+general:
+
+documentation:
+
+indexers:
+
+* omindex:
+
+* scriptindex:
+
+omega:
+
+templates:
+
+testsuite:
+
+build system:
+
+portability:
+
+packaging:
+
 Omega 1.4.32 (2026-08-13):
 
 documentation:

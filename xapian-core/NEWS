@@ -1,3 +1,124 @@
+up to: db04e6e89d13f284b2294f1ad6dbd4ac4860ca2d
+
+Xapian-core 1.4.33 (UNRELEASED):
+
+
+API:
+
+
+testsuite:
+
+    Fail test if (un)serialise_double() roundtrip fails
+    Previously we just wrote a message to `cout` and the test still passed.
+
+    Fix check for testcases with a numeric suffix
+    If a testcase doesn't have a numeric suffix we intend to skip this
+    check but actually would check if an empty testcase name was
+    specified.  It seems it's not actually possible to so this was
+    probably a latent bug (and fairly harmless even if there is a way
+    to do so).
+
+    Backport new testcase from 2.x
+    This is a regression test for a bug introduced in 2.0.0.  1.4.x is
+    unaffected, but backporting the testcase seems useful.
+    For a positional query where only some of the terms occured in one
+    shard but it matched in another shard, we would overcount the number
+    of weighted leaf subqueries by one, leading to too low a percentage
+    score for the top match.  E.g. for a 3 term phrase, it would score
+    75% instead of 100%.
+    This bug was found by a testcase in public-inbox's testsuite which fails
+    when run with Xapian 2.
+
+
+matcher:
+
+
+glass backend:
+
+    Fix bugs in optimisation of term indexing all docs
+
+    If a query has such a term, we don't need its wdfs, and the used docids
+    don't form a contiguous range starting at 1, then we use an alldocs
+    PostList instead.  We call set_term() on this so it knows the real term
+    name, but unfortunately that termname was getting used in ways that it
+    shouldn't be.
+
+    This only affects glass in 1.4.x, and could result in
+    DatabaseCorruptError being thrown when the database wasn't actually
+    corrupt.
+
+    It also meant some operations such as skip_to() could cause us to switch
+    to the real postlist for the term.  The only effects of that are on
+    performance - we use the alldocs PostList when we can because it's
+    likely to be more disk cache friendly since the alldocs PostList works
+    from the document length data, which will typically be used in most
+    queries.
+
+    It seem the conditions to trigger DatabaseCorruptError are uncommon
+    in general, but it has hit multiple supmail users, probably due to
+    the way sup implements its default search-by-date.
+
+    Fixes #855, reported by Dan Callaghan.
+
+
+
+chert backend:
+
+    [chert] Fix bugs in optimisation of term indexing all docs
+    Apply the equivalent fix for #855 to chert as well.
+
+remote backend:
+
+
+inmemory backend:
+
+
+build system:
+
+
+    Move -fno-semantic-interposition to CXXFLAGS
+    Previously we were incorrectly adding it to LDFLAGS, but (as the comment
+    noted) it's a compiler flag not a linker flag.
+    The configure probe was reporting success and so we added it to LDFLAGS,
+    but it probably has no effect when linking.
+
+
+    Add -fno-math-errno to AM_CXXFLAGS not CXXFLAGS
+    CXXFLAGS should be left available for the user to override.
+
+    Fix XAPIAN_TEST_FLAGS_ macro bug
+    The macro was failing to add the flags to the specified variable if
+    the test result was already cached.  This bug was latent unless
+    the configure option --config-cache (or -C) was used.
+    For xapian-core this bug affected probing for:
+    -Wl,-Bsymbolic-functions
+    -fno-semantic-interposition
+    -fno-math-errno
+
+
+documentation:
+
+    INSTALL: Fix how to suppress -Bsymbolic-functions
+    The name of the cache variable to override was wrong (it probably
+    used to be correct before the macros got rewritten).
+
+    xapian-core/NEWS: Fix typo in old entry
+
+tools:
+
+
+examples:
+
+
+portability:
+
+
+packaging:
+
+
+debug code:
+
+
 Xapian-core 1.4.32 (2026-08-13):
 
 API:
