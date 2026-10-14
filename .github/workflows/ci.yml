@@ -1090,7 +1090,7 @@ jobs:
         popd
     - name: Install package dependencies
       run: |
-        brew update
+        brew update-if-needed
         brew install -q \
             libiconv \
             libmagic \
@@ -1177,7 +1177,7 @@ jobs:
         # Uninstall openssl@1.1 as it prevents installing openssl@3 which is
         # pulled in as an indirect dependency.
         brew uninstall openssl@1.1 || true
-        brew update
+        brew update-if-needed
         brew install -q \
             libiconv \
             libmagic \
