@@ -986,7 +986,7 @@ jobs:
           **/*.log
 
   debian-stable:
-    runs-on: 'ubuntu-latest'
+    runs-on: 'ubuntu-26.04'
     container: debian:stable
     needs: makedist
     steps:
