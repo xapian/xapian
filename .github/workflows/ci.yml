@@ -2014,7 +2014,7 @@ jobs:
           **/*.log
 
   msvc2026:
-    runs-on: 'windows-2025-vs2026'
+    runs-on: 'windows-2025'
     needs: makedist
     defaults:
       run:
@@ -2122,7 +2122,7 @@ jobs:
           **/*.log
 
   msvc2026-x86:
-    runs-on: 'windows-2025-vs2026'
+    runs-on: 'windows-2025'
     needs: makedist
     defaults:
       run:
