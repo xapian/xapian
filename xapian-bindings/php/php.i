@@ -26,6 +26,12 @@
 // https://trac.xapian.org/ticket/793
 %begin %{
 #include <string>
+
+// Workaround PHP 8.6 changes.  This needs to be done earlier than the rest,
+// but PHP's own definition in PHP < 8.6 if protected by `#ifndef XtOffsetOf`.
+// This can be removed when we upgrade to SWIG 4.6.0 (but that's not yet
+// released).
+#define XtOffsetOf(A,B) offsetof(A,B)
 %}
 
 %{
@@ -33,6 +39,16 @@ extern "C" {
 // Needed for php_array_merge().
 #include <ext/standard/php_array.h>
 }
+
+#if PHP_MAJOR_VERSION > 8 || (PHP_MAJOR_VERSION == 8 && PHP_MINOR_VERSION >= 6)
+// Workaround PHP 8.6 changes.  This can be removed when we upgrade to
+// SWIG 4.6.0 (but that's not yet released).
+# define zval_is_true(A) zend_is_true(A)
+# define ZEND_RESULT_CODE zend_result
+# define WRONG_PARAM_COUNT do { \
+        zend_wrong_param_count(); RETURN_THROWS(); \
+    } while (0)
+#endif
 %}
 
 // Use SWIG directors for PHP wrappers.
