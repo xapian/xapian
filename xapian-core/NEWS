@@ -1,84 +1,272 @@
-up to: eb158aeb497b88b4daf7545806dadf196a878bea
+up to: 250e320b5b7806e9ddd567b2a1a9bbed782c8f1e
 
-Xapian-core 2.1.1 (UNRELEASED):
-
+Xapian-core 2.2.0 (UNRELEASED):
 
 API:
 
-* Xapian::Stem:
+* Database:
 
-    Sync snowball compiler with upstream
-    .
-    New among implementation.
-    .
-    This reduces the number of relative relocations in the shared library
-    built on Linux by 8901, bringing us down to much closer to 1.4.x again.
+  + We now avoid unnecessary lseek() calls when opening a single-file database
+    from a file descriptor.  Xapian reads the database starting at the
+    file descriptor's current file offset, which allows the database to be
+    embedded within a larger file.  We now call lseek() once to read this
+    position, then that we don't use the file offset at all (assuming the
+    platform is Microsoft Windows or provides pread() with POSIX semantics
+    - if not then we will still change the file position, which seems
+    unavoidable on such platforms).
 
+    Xapian takes ownership of the fd passed in, so if the caller wants to
+    keep using the fd the obvious solution is to call dup(), which creates
+    another fd, but it shares its file position with the fd passed to dup().
+    Previously Xapian would call lseek() to set the offset - mostly
+    within the API call to open the database, but also if Database::reopen()
+    was called, which would also change the file position for the caller's
+    copy of the fd.  In most uses it's unlikely to be useful to call reopen()
+    on an embedded database, so we suspect this rarely problematic in practice.
+
+  + Stub database files are now read into a temporary block of memory and
+    parsed from there which is simpler and more efficient.  This fixes a
+    potential race when reading a stub database file with a size >= 2KB and not
+    using Xapian::DB_BACKEND_STUB.
+
+  + Stub database files can now be deleted while open on Microsoft Windows.
+    Fixes #229, reported by Richard Boulton.
+
+  + Database replication now calls fsync() (or similar) on the updated stub
+    file before renaming it to replace the existing one.
+
+  + Database replication now uses the same stub file parser as the rest of
+    the code.  The user visible change is that there's now more syntax checking
+    of the stub file in this case, which seems like an improvement.
+
+  + Database replication on Microsoft Windows can now update the stub file
+    even if it's already open by another process.
+
+  + Trying to open a file >= 1MB as a stub database now fails with
+    DatabaseOpeningError (with errno code EFBIG).  If we are asked to open a
+    large non-Xapian file as a Xapian database, we'll look at the start and see
+    it doesn't look like a Xapian single-file database and so try to load it as
+    a stub file.  This is more problematic now as we recently changed to
+    reading the whole of a stub file into memory.  A simple protection is to
+    limit the size of a file we'll try to read as a stub file, since real stub
+    files should never be anywhere near 1MB.
+
+  + Consistently throw DatabaseCorruptError for unexpected EOF while reading a
+    database.
+
+  + Database::get_unique_terms() and Database::get_wdfdocmax() now throw
+    Xapian::DocNotFoundError instead of returning 0 when passed a docid
+    which isn't in use.
+
+  + Database::reconstruct_text() now throws InvalidArgumentError instead
+    of DocNotFoundError when passed docid 0.
+
+  + A Database with no shards now consistently responds in the same way as a
+    database containing a shard with no documents:
+
+    - Database methods termlist_begin(), get_doclength(), get_unique_terms(),
+      get_wdfdocmax(), get_document(), reconstruct_text() and
+      delete_document() now throw DocNotFoundError instead of
+      InvalidOperationError.
+
+    - Database::positionlist_begin() no longer throws InvalidOperationError
+      and instead returns a PositionIterator already at its end.
+
+    - Database::has_positions() now returns false instead of throwing
+      InvalidOperationError.
+
+* Query: A positional query (OP_NEAR or OP_PHRASE) with a value range subquery
+  no longer throws Xapian::InvalidArgumentError, but is instead handled like we
+  do for other subqueries which we know never have any positional information,
+  replacing the positonal query with MatchNothing.
+
+* QueryParser: Improve handling of positional window size edge cases:
+
+  + `NEAR/0` and `ADJ/0` are now treated as meaning the terms need to be as
+    close as possible (i.e. the same as `/1`).  Previously they failed to
+    parse, which would typically trigger a reparse with most of the flags
+    turned off, so `NEAR/0` would probably search for terms "near" and "0".
+
+  + Very large window sizes are now clamped to fit in Xapian::termcount, which
+    should give correct answers since terms can't be further apart than that.
+    Previously the value was truncated to fit in the smaller of
+    Xapian::termcount or size_t.  Previously on platforms where size_t is
+    32-bit, `NEAR/4294967295` and `ADJ/4294967295` would perform an `AND`
+    query, while `NEAR/4294967296` and `ADJ/4294967296` were parse errors
+    (which would typically trigger a reparse).
+
+* Stem:
+
+  + Xapian now uses a new implementation of the Snowball `among` command which
+    reduces the number of relative relocations in the shared library built on
+    Linux by 8901, bringing us down to much closer to 1.4.x again.  The new
+    implementation is also faster.
 
   + French:
 
     - Remove prefix `z'`, which is a colloquial, nonstandard elision (for
       "vous"), and also a prefix used to represent a nonstandard liaison within
-      a plural noun phrase, or eye dialect for a standard liaison.
-        https://en.wiktionary.org/wiki/z%27#French
+      a plural noun phrase, or eye dialect for a standard liaison:
+      https://en.wiktionary.org/wiki/z%27#French
+
+* Xapian::C::isalpha() and friends: New public API functions which mostly
+  follow those in <ctype.h> but always work in the C locale, so are suitable
+  for parsing file formats, etc.  These have long existed in libxapian, and
+  were already exposed so that omega can use them, but they may be useful to
+  applications using Xapian as well.  See #63.
 
 testsuite:
 
+* Fix bug in testharness testname filter, which seems to be latent in practice.
+
+* unittest: Testcase serialisedouble1 now fails if serialise_double() then
+  unserialise_double() doesn't give the original value back.  Previously it
+  just wrote a message to stdout and the test would still have passed.
+
+* Move testcase pack_uint_preserving_sort1 to unittest as that's where unit
+  tests of other similar functions live.
 
 matcher:
 
-    Fix bug with percentage calculation in sharded DB
-    For a positional query where only some of the terms occured in one
-    shard but it matched in another shard, we would overcount the number
-    of weighted leaf subqueries by one, leading to too low a percentage
-    score for the top match.  E.g. for a 3 term phrase, it would score
-    75% instead of 100%.
-    This bug was introduced in 2.0.0 (1.4.x is unaffected).  It was
-    found by a testcase in public-inbox's testsuite which fails when
-    run with Xapian 2.
+* Fix bugs in optimisation of a term indexing all docs.  If a query has such a
+  term in a situation where we don't need its wdfs, and the used docids don't
+  form a contiguous range starting at 1, then we use an alldocs PostList
+  instead.  We call set_term() on this so it knows the real term name, but
+  unfortunately this termname was then getting used in ways that it shouldn't
+  be.  For glass this could result in DatabaseCorruptError being thrown when
+  the database wasn't actually corrupt.  For both glass and honey it meant some
+  operations such as skip_to() could cause us to switch to the real postlist
+  for the term (which doesn't affect correctness, but is less efficient).
+  Fixes #855, reported by Dan Callaghan.
+
+* Fix AndNotPostList::skip_to() bug, which could result in documents which
+  shouldn't match being included in the results.  This bug was introduced in
+  2.0.0.  Fixes #857, reported by Adrian Ratiu.
+
+* Fix SelectPostList::skip_to() bug, which could result in documents which
+  shouldn't match being included in the results.  This bug was introduced in
+  2.0.0.  Related to #857.
+
+* Fix OrPostList::check() bug which could result in returning documents which
+  don't match the query.  This bug was introduced in Xapian 2.0.0; 1.4.x is not
+  affected.  Reported by Ludovic on the xapian-discuss list.
+
+* Fix bug with percentage calculation for a positional query on a sharded
+  database where only some of the terms occured in one shard but it matched in
+  another shard.  Xapian would overcount the number of weighted leaf subqueries
+  by one, leading to too low a percentage score for the top match.  E.g. for a
+  3 term phrase, it would score 75% instead of 100%.  This bug was introduced
+  in 2.0.0 (1.4.x is unaffected).  It was found by Eric Wong via a testcase in
+  public-inbox's testsuite which fails when run with Xapian 2.
+
+* Improve percentages for some queries with MatchAll subqueries, which in
+  some situations were counted as a weighted leaf query for the denominator,
+  but not for the numerator, leading to the top document not being able to
+  achieve 100%.  We now consistently treat MatchAll as an unweighted leaf
+  query (since it doesn't get a Weight object).
+
+* Eliminate redundant lazy weight calculation in MatchSpy handling.
 
 glass backend:
 
+* Replicating glass version files now honours Xapian::DB_NO_SYNC and
+  Xapian::DB_FULL_SYNC, and throws an exception if syncing fails.
 
 honey backend:
 
-    Fix uninitialised variable in honey
-    I haven't managed to trigger this, but it seems possible it could
-    happen.
+* Syncing of honey's database tables now honours the Xapian::DB_NO_SYNC and
+  Xapian::DB_FULL_SYNC flags.
+
+* File read errors and unexpected EOF are now dealt with by throwing an
+  exception.  This means a read failing can't be ignored, which eliminates
+  potential bugs.
+
+* Optimise merging chunks during compaction.
+
+* Fix uninitialised variable - we haven't managed to trigger a use of this, but
+  it seems possible it could happen.
 
 remote backend:
 
+* Fix serialisation and unserialisation of negative zero for the rare platforms
+  which don't use IEEE double representation natively where we were squashing
+  negative zero to positive zero.  The distinction isn't likely to matter here,
+  but it's better for the fallback code to behave like the common case.
 
 inmemory backend:
 
+* get_doclength_lower_bound() now returns 0 for an inmemory shard containing no
+  documents for consistency with other backends.
 
 build system:
 
-    Fix XAPIAN_TEST_FLAGS_ macro bug
-    The macro was failing to add the flags to the specified variable if
-    the test result was already cached.  This bug was latent unless
-    the configure option --config-cache (or -C) was used.
-    .
-    For xapian-core this bug affected probing for:
-    .
-    -Wl,-Bsymbolic-functions
-    -fno-semantic-interposition
-    -fno-math-errno
+* configure: Probe for zlib with pkg-config, if available.  Without pkg-config
+  we probe using autoconf macros as before.
 
-    Move -fno-semantic-interposition to CXXFLAGS
-    Previously we were incorrectly adding it to LDFLAGS, but (as the comment
-    noted) it's a compiler flag not a linker flag.
-    The configure probe was reporting success and so we added it to LDFLAGS,
-    but it probably has no effect when linking.
+* configure: Send $CXXCPP stderr to config.log.
 
-    Add -fno-math-errno to AM_CXXFLAGS not CXXFLAGS
-    CXXFLAGS should be left available for the user to override.
+* Check for clang >= 6 in configure.  The cppreference compiler-support pages
+  indicate we need at least this for decent C++17 support, and it seems
+  sufficiently old that nobody's likely to need to use anything older anyway.
+  We also can't easily test anything nearly that old in CI.
+
+* configure's test for RTTI (Run-Time Type Information) now checks we can
+  actually link a program using C++ RTTI, not just compile one.
+
+* Avoid including zlib.h from config.h.  We only did this for MSVC (and maybe
+  mingw32, but that's pretty much obsolete now).  This means we don't need
+  to pass any `-I` option needed to find zlib.h to every C++ compile when
+  building xapian-core.
+
+* Fix bug in macro for probing compiler/linker flags.  The macro was failing to
+  add the flags to the specified variable if the test result was already
+  cached.  This bug was latent unless the configure option --config-cache (or
+  -C) was used.  For xapian-core this bug affected probing for:
+
+  + -Wl,-Bsymbolic-functions
+  + -fno-semantic-interposition
+  + -fno-math-errno
+
+* We've probed for the GCC option -fno-semantic-interposition since 1.4.19.
+  We were adding it to XAPIAN_LDFLAGS, but it's actually a compile-time
+  flag so was probably having no effect. Now we add it to XAPIAN_CXXFLAGS
+  instead.
+
+* If -fno-math-errno is probed as supported, we now add it to AM_CXXFLAGS not
+  CXXFLAGS, since CXXFLAGS should be left available for the user to override.
+
+* Simplify warning flags automatically enabled for Intel classic compiler.
+
+* Improve the experience when building with MSVC:
+
+  + Automatically use -nologo flag which stops MSVC from spamming build
+    logs with a banner on every invocation, instead of documenting that users
+    need to do this in INSTALL.
+
+  + Automatically add -EHsc to AM_CXXFLAGS rather than documenting that users
+    need to do this in INSTALL.
+
+  + Check if `-g` emits a warning (as it does with MSVC) and override default
+    CFLAGS=-g if it does.
 
 documentation:
 
 * INSTALL: Correct documentation for how to suppress use of
   -Bsymbolic-functions.  The name of the cache variable to override was wrong
   (it probably used to be correct before the macros got rewritten).
+
+* INSTALL: Update note about building zlib with MSVC.  The problematic
+  `-base:0x5A4C0000` option used in zlib's Makefile.msc causes a linker error
+  (not just a warning) on ARM64.  It's also been removed in the recently
+  released zlib 1.4.
+
+* As noted in the 2.0.0 NEWS entry, compilation with IBM xlC is no longer
+  supported because it lacks C++17 support which we now require.  Also document
+  IBM xlC as unsupported in INSTALL and remove some conditional code for it.
+  Note that IBM Open XL C/C++ is a different compiler, which is based on clang
+  and so should support newer C++ standards.
+
+* Improve API docs for Database methods.
 
 * emscripten/README.rst: Convert from markdown to reStructured Text
   to match the rest of our documentation.
@@ -87,6 +275,12 @@ documentation:
 
 tools:
 
+* xapian-replicate-server: Internally Xapian::DatabaseError is now thrown
+  if the rename to update the stub file fails (previously we threw
+  Xapian::DatabaseOpeningError, but we aren't opening a database in this
+  situation).  You may see this change in the error message shown in this
+  situatuon.
+
 * xapian-quest: Add --percent option to report percentage scores.
 
 examples:
@@ -94,50 +288,108 @@ examples:
 
 portability:
 
-    Use C++17 [[fallthrough]] instead of magic comment
-    Leave magic "FALLTHRU" and similar comments in C code, as the
-    attribute was only added in C23.
+* Fix UUID generation when arc4random() is available but arc4random_buf() is
+  not (which is the case for macOS 10.6.8 and FreeBSD 3.0 for example).  Patch
+  from Sergey Fedorov (https://github.com/xapian/xapian/pull/345).
 
-    Emscripten: Require >= 1.39.10
-    Earlier versions had a bug in their `O_TRUNC` emulation which affects
-    Xapian.
-    Remove code to workaround this bug.
-    Emscripten 1.39.10 was released in 2020 and it seems unlikely anyone
-    would want to use a version that old now.
+* Fix double serialisation on non-IEEE754 big-endian platforms.  Xapian 2
+  switched to serialising doubles as little-endian IEEE 754.  This is extremely
+  efficient for platforms which use that format, and still very efficient for
+  platforms using big-endian IEEE 754.  Most modern platforms are the former,
+  with most of the rest being the latter.
 
-    Use \n instead of std::endl in emscripten example
-    Using std::endl causes a flush of the stream, which is rarely
-    needed.  It's not necessary here, but is liable to get copied by
-    anyone using this code as a starting point.
+  We have fallback code for platforms which don't use IEEE 754 format for
+  doubles, which was failing to byte swap on big endian platforms.  This
+  release adds the missing byte swapping so now all platforms serialise
+  compatibly.  The byte-swapping was missing in both serialisation and
+  unserialisation code, the remote backend would work if both client and server
+  were on the same architecture, but some combinations with differing
+  architectures would fail.  However if both client and server are running
+  on an unusual platform which is BOTH big-endian AND uses a non-IEEE-754
+  double format, then the client and server both need to be >= 2.2.0, or 2.0.0
+  to 2.1.0.
 
-Author: Jean-Francois Dockes <jf@dockes.org>
-    Windows: Use explicit A-suffixed Win32 APIs
-    Use CreateProcessA(), CreateFileA(), etc instead of CreateProcess(),
-    CreateFile(), etc.
-    Rationale: this is mostly a cosmetic change. Using the explicit name
-    makes the code a bit clearer, and prevents a compilation error if
-    UNICODE is defined in the context.
-    Use explicit A-suffixed Win32 APIs more widely
-    Closes https://github.com/xapian/xapian/pull/342
+* The choice of integer types used in the code has been audited using both
+  UBSan defined behaviour checks and additional compiler warnings.  All
+  identified issues have been addressed by adjusting the code (often using a
+  more suitable type or adding an explicit check).  Nothing terrible was found.
+  Changes which have a user-visible effect are documented elsewhere in the NEWS
+  entry for this release.
 
-    Make C callback functions extern "C"
-    This fixes some MSVC warnings at higher warning levels.
+* Get build working with clang-cl (clang with a more MSVC-like command line
+  interface).
 
-    __WIN32__: Fix to handle large file read/writes
-    The requested read size was truncated if it didn't fit in a DWORD.
-    For block reads/writes, the size should be at most 64K so just
-    assert that there.  It's unlikely to happen for non-block reads/writes
-    but it's conceivable so handle it by calling ReadFile()/WriteFile()
-    multiple times, using a similar pattern to the one we already use
-    for POSIX read()/write() to handle short reads/writes.
+* Use C++17 `[[fallthrough]]` attribute instead of magic comments such as
+  `// FALLTHRU`.  We still use the magic comments in C code, as this
+  attribute was only added for C in C23.
 
-    Fix MSVC (-W4) warning
+* The code has been converted to consistently use nullptr rather than 0 or NULL
+  and configure now automatically enables GCC's -Wzero-as-null-pointer-constant
+  warning option where useful.
+
+* Emscripten: We now require >= 1.39.10, which was released in 2020, and
+  have removed a workaround for a bug in `O_TRUNC` emulation in older
+  Emscripten versions.
+
+* Use \n instead of std::endl in emscripten example, since std::endl causes a
+  flush of the stream which is rarely needed.  The main motivation is to avoid
+  this anti-pattern being copied by anyone using this code as a starting point.
+
+* Use explicit A-suffixed Win32 APIs (e.g CreateProcessA() instead of
+  CreateProcess()) which seems clearer and and prevents a compilation error if
+  UNICODE is defined.  Patch from Jean-Francois Dockes
+  (https://github.com/xapian/xapian/pull/342).
+
+* Non-block-based file read/writes of >=4GB are now handled when using
+  Microsoft APIs for file I/O.  This was noticed when turning on stricter
+  compiler warnings, and is unlikely to occur in practice.
+
+* Delete thread_param struct sooner in Microsoft Windows-specific remote
+  backend code.
+
+* MSVC warnings enabled by its -W3 command line option have been fixed, and
+  configure now automatically enables -W3 for MSVC.  This is documented as
+  the default warning level in the MSVC IDE, so this should also mean there
+  won't be warnings from Xapian headers when building code which uses Xapian's
+  public API.
+
+* The public API headers now consistently use nullptr (instead of NULL or 0)
+  so user code can be compiled with warning options such as GCC's
+  -Wzero-as-null-pointer-constant.
+
+* The public API headers no longer assign 0 to bool variables, which some
+  compilers may warn about.
+
+* Remove lingering reference to HP's aCC.  We noted in the 2.0.0 NEWS entry
+  that compilation with this compiler is no longer supported because it lacks
+  C++17 support which we now require.
 
 packaging:
 
 
 debug code:
 
+* Extend the UBSan defined behaviour checks which can be enabled.  These
+  are for cases where C and C++ has defined behaviour, but it's rarely
+  intentionally made use of and can cause bugs when not intended.  The few
+  places where our code intentionally uses these are annotated and the CI
+  clang-sanitisers job runs the testsuite with these checks on.  The new checks
+  include:
+
+  + implicit conversions which change the value
+  + left shift operations which overflow (shift out set bits)
+  + vptr checks
+
+* A small number of cases of expected unsigned overflow in tools copydatabase,
+  xapian-check, xapian-inspect and xapian-inspect-honey have been annotated.
+
+* Update lcov option name to enable branch coverage.  Current versions of lcov
+  warn that `lcov_branch_coverage` is deprecated.  As best I can make out, the
+  newer `branch_coverage` option was added in lcov 2.0 (e.g. present in Debian
+  trixie and Ubuntu 24.04).
+
+* Use __VA_ARGS__ for UNSIGNED_OVERFLOW_OK macro, so it can now wrap
+  expressions containing commas.
 
 Xapian-core 2.1.0 (2026-08-13):
 
@@ -155,8 +407,9 @@ API:
   are empty, which is atypical usage in a web context (because highlighting
   search terms in snippets is very widespread and so expected by users), and
   searching FOSS code we didn't find any vulnerable usage.  An attacker would
-  also need to be able to supply content to the system, or find suitable content
-  already in the system.  Reported by Arpit Jain on the xapian-devel list.
+  also need to be able to supply content to the system, or find suitable
+  content already in the system.  Reported by Arpit Jain on the xapian-devel
+  list.
 
 * Stem:
 
