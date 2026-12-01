@@ -1993,14 +1993,11 @@ jobs:
         rm /usr/bin/link.exe || true
         mkdir zlib
         pushd zlib
-        curl --retry 5 --retry-connrefused -L https://github.com/xapian/xapian-dev-deps/releases/download/current/zlib-1.3.2.tar.gz|tar --strip-components=1 -zxf -
+        curl --retry 5 --retry-connrefused -L https://github.com/xapian/xapian-dev-deps/releases/download/current/zlib-1.4.tar.gz|tar --strip-components=1 -zxf -
         # Don't build zlib with -MD as it seems this flag needs to be used
         # consistently across the build.  Don't use -Zi -Fd"zlib" as
         # ccache/sccache don't seem to be able to handle that.
-        #
-        # Don't build zlib with a fixed base address.  On x64 as that gives
-        # linker warning LNK4281, and it's not recommended on x86 either.
-        sed -i 's/\(^CFLAGS  *= *-nologo \)-MD \(.* \)-Zi -Fd"zlib" /\1\2/;s/-base:0x[0-9A-Fa-f]* //' win32/Makefile.msc
+        sed -i 's/\(^CFLAGS  *= *-nologo \)-MD \(.* \)-Zi -Fd"zlib" /\1\2/' win32/Makefile.msc
         # Only build the shared library.
         nmake -nologo -f 'win32\Makefile.msc' zlib1.dll
         #FIXME: msvc*-x86 had
@@ -2112,14 +2109,11 @@ jobs:
         rm /usr/bin/link.exe || true
         mkdir zlib
         pushd zlib
-        curl --retry 5 --retry-connrefused -L https://github.com/xapian/xapian-dev-deps/releases/download/current/zlib-1.3.2.tar.gz|tar --strip-components=1 -zxf -
+        curl --retry 5 --retry-connrefused -L https://github.com/xapian/xapian-dev-deps/releases/download/current/zlib-1.4.tar.gz|tar --strip-components=1 -zxf -
         # Don't build zlib with -MD as it seems this flag needs to be used
         # consistently across the build.  Don't use -Zi -Fd"zlib" as
         # ccache/sccache don't seem to be able to handle that.
-        #
-        # Don't build zlib with a fixed base address on x64 as that gives
-        # linker warning LNK4281.
-        sed -i 's/\(^CFLAGS  *= *-nologo \)-MD \(.* \)-Zi -Fd"zlib" /\1\2/;s/-base:0x[0-9A-Fa-f]* //' win32/Makefile.msc
+        sed -i 's/\(^CFLAGS  *= *-nologo \)-MD \(.* \)-Zi -Fd"zlib" /\1\2/' win32/Makefile.msc
         # Only build the shared library.
         nmake -nologo -f 'win32\Makefile.msc' zlib1.dll CC=clang-cl
         popd
