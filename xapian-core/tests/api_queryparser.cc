@@ -3441,7 +3441,7 @@ DEFINE_TESTCASE(qp_stop_all, !backend) {
     TEST_STRINGS_EQUAL(qobj.get_description(), "Query()");
 }
 
-// Regression test for bug fixed in 2.1.1.  The window size was truncated to
+// Regression test for bug fixed in 2.2.0.  The window size was truncated to
 // fit in the smaller of size_t and Xapian::termcount.
 DEFINE_TESTCASE(qp_poswithverylargewindow, !backend) {
     string expected_window;

@@ -540,7 +540,7 @@ DEFINE_TESTCASE(topercent2, backend) {
     TEST_EQUAL(mymset.size(), 6);
     mset_expect_order(mymset, 3, 1, 4, 2, 5, 6);
 
-    // Regression test for bug fixed in 2.1.1 (introduced in 2.0.0).
+    // Regression test for bug fixed in 2.2.0 (introduced in 2.0.0).
     // We overcounted the number of weighted leaf subqueries by one
     // if a subquery of a position query didn't match in a shard.
     enquire.set_query(Xapian::Query{q.OP_PHRASE, "the", "word"});

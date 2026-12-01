@@ -154,7 +154,7 @@ class XAPIAN_VISIBILITY_DEFAULT Database {
      *  recommend calling dup() to create a duplicate file descriptor to pass
      *  to Xapian.  There's one wrinkle to be aware of though - dup() creates a
      *  new file descriptor which shares its file offset with the file
-     *  descriptor passed in.  Xapian >= 2.1.1 will call lseek() just once on
+     *  descriptor passed in.  Xapian >= 2.2.0 will call lseek() just once on
      *  @a fd to read the current file offset, and then use pread() to read
      *  data from specified offsets, so on platforms which implement pread()
      *  with POSIX semantics (which should be true of all modern Unix-like

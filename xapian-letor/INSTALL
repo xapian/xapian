@@ -74,7 +74,7 @@ requirement, but it's probably at least Clang 4.0.
 MSVC
 ----
 
-(Note that these instructions apply to Xapian 2.1.1 and later; for earlier
+(Note that these instructions apply to Xapian 2.2.0 and later; for earlier
 versions please follow the version of INSTALL in the version you are building.)
 
 If you're using MS Visual C++, you'll need at least MSVS 2017 for C++17

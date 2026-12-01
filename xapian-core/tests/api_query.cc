@@ -1534,7 +1534,7 @@ DEFINE_TESTCASE(selectbug1, backend) {
     mset_expect_order(enq.get_mset(0, 1), 1);
 }
 
-// Regression test for bug fixed in Xapian 2.1.1 (specific to Xapian 2.x).
+// Regression test for bug fixed in Xapian 2.2.0 (specific to Xapian 2.x).
 DEFINE_TESTCASE(orcheckbug1, backend) {
     Xapian::Database db = get_database("orcheckbug1",
                                        [](Xapian::WritableDatabase& wdb,
