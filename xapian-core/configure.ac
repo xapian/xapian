@@ -2,7 +2,7 @@ dnl Process this file with autoconf to produce a configure script.
 
 dnl NB When updating the version for a release, update LIBRARY_VERSION_INFO
 dnl below too.
-AC_INIT([xapian-core], [2.1.0], [https://xapian.org/bugs])
+AC_INIT([xapian-core], [2.2.0], [https://xapian.org/bugs])
 dnl See HACKING document for details of the reasons for required versions.
 AC_PREREQ([2.64])
 dnl Extract from the libtool info manual:
@@ -32,7 +32,8 @@ dnl LIBRARY_VERSION_INFO for libxapian:
 dnl 44:3:14 1.4.31 No API changes
 dnl 45:0:0 2.0.0 Extensive API changes
 dnl 46:0:1 2.1.0 Extensive API changes
-LIBRARY_VERSION_INFO=46:0:1
+dnl 47:0:2 2.2.0 Xapian::C::isalpha(), etc added
+LIBRARY_VERSION_INFO=47:0:2
 AC_SUBST([LIBRARY_VERSION_INFO])
 
 AC_PROG_SED

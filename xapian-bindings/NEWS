@@ -1,6 +1,4 @@
-up to: 250e320b5b7806e9ddd567b2a1a9bbed782c8f1e
-
-Xapian-bindings 2.2.0 (UNRELEASED):
+Xapian-bindings 2.2.0 (2026-12-02):
 
 Documentation:
 
@@ -18,14 +16,12 @@ General:
 
 Build System:
 
-* Enable more C++ compiler warnings for SWIG-generated code.  Modern SWIG avoids
-  or suppresses warnings about unused or uninitialised variables, and enabling
-  such warnings can catch bugs in our custom typemaps (for example, they
-  found a `std:string` typo in java.i which parsed as label `std` followed by a
-  use of string, and compiled because `using namespace std;` was in effect -
-  this one was fortunately essentially harmless).
-
-Packaging:
+* Enable more C++ compiler warnings for SWIG-generated code.  Modern SWIG
+  avoids or suppresses warnings about unused or uninitialised variables, and
+  enabling such warnings can catch bugs in our custom typemaps (for example,
+  they found a `std:string` typo in java.i which parsed as label `std` followed
+  by a use of string, and compiled because `using namespace std;` was in effect
+  - this one was fortunately essentially harmless).
 
 Portability:
 
@@ -57,13 +53,9 @@ Portability:
   2.0.0.  Note that IBM Open XL C/C++ is a different compiler, which is based
   on clang and so should support newer C++ standards.
 
-CSharp:
-
 Java:
 
 * Add tests of Database.getUuid() and Stem.getAvailableLanguages().  See #856.
-
-Lua:
 
 Perl:
 
@@ -86,10 +78,6 @@ Python3:
 
 * Support Python 3.15, which required upgrading the SWIG version we bootstrap
   with - we're now using SWIG 4.5.0.
-
-Ruby:
-
-Tcl:
 
 Xapian-bindings 2.1.0 (2026-08-13):
 

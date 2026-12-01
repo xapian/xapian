@@ -1,6 +1,4 @@
-up to: 250e320b5b7806e9ddd567b2a1a9bbed782c8f1e
-
-Xapian-core 2.2.0 (UNRELEASED):
+Xapian-core 2.2.0 (2026-12-02):
 
 API:
 
@@ -283,9 +281,6 @@ tools:
 
 * xapian-quest: Add --percent option to report percentage scores.
 
-examples:
-
-
 portability:
 
 * Fix UUID generation when arc4random() is available but arc4random_buf() is
@@ -363,9 +358,6 @@ portability:
 * Remove lingering reference to HP's aCC.  We noted in the 2.0.0 NEWS entry
   that compilation with this compiler is no longer supported because it lacks
   C++17 support which we now require.
-
-packaging:
-
 
 debug code:
 

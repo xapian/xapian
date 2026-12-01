@@ -1,10 +1,4 @@
-up to: 250e320b5b7806e9ddd567b2a1a9bbed782c8f1e
-
-Omega 2.2.0 (UNRELEASED)
-
-general:
-
-documentation:
+Omega 2.2.0 (2026-12-02)
 
 indexers:
 
@@ -32,12 +26,6 @@ indexers:
     to prevent run-away filters causing problems) is now always handled as a
     64-bit value.  Previously the value was clamped to be at most LONG_MAX,
     which is 2GB on most platforms.
-
-* scriptindex:
-
-omega:
-
-templates:
 
 testsuite:
 
@@ -125,8 +113,6 @@ portability:
   warning option where useful.
 
 * Microsoft Windows: Use explicit A-suffixed Win32 APIs.
-
-packaging:
 
 debug code:
 
