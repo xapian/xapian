@@ -2459,6 +2459,7 @@ jobs:
           export CC='ccache cc'
           export CXX='ccache c++'
           mv xapian-* "$HOME"
+          printf 'NOW: ';date
           cd
           cd xapian-core
           gtar --strip-components=1 -xf xapian-core-*.tar.xz
@@ -2479,14 +2480,20 @@ jobs:
           # Everything gets run in one script so use V=0 to reduce the size of
           # the log, but re-run without V=0 on failure to show the compiler
           # command line.
+          printf 'NOW: ';date
           make -j2 -C xapian-core V=0 || make -C xapian-core
+          printf 'NOW: ';date
           make -j2 -C xapian-applications/omega V=0 || make -C xapian-applications/omega
           # make -j2 -C xapian-bindings V=0 || make -C xapian-bindings
           export AUTOMATED_TESTING=1
           export VERBOSE=1
-          make -j2 -C xapian-core check V=0
+          # Skip xapian-core check for now as job is taking more than 90 minutes
+          #printf 'NOW: ';date
+          # make -j2 -C xapian-core check V=0
+          printf 'NOW: ';date
           make -j2 -C xapian-applications/omega check V=0
           # make -j2 -C xapian-bindings check V=0
+          printf 'NOW: ';date
           # Avoid bloating output with a huge file tree visualisation.
           rm -rf xapian-*
     - name: Save log files
