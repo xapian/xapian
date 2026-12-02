@@ -64,7 +64,7 @@ portability:
 * Fix invalid string_view constructor use which happens to work when a
   string iterator is (or is implicitly convertible to) `const char*`.
 
-* Improve building with MSVC.  Building the omega with MSVC is not currently
+* Improve building with MSVC.  Building omega with MSVC is not currently
   tested by CI, so this may still not currently work out of the box, but these
   changes should at least get us closer.  If you're wanting to build omega with
   MSVC, please test and report problems or send patches.

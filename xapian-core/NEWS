@@ -150,7 +150,7 @@ matcher:
   affected.  Reported by Ludovic on the xapian-discuss list.
 
 * Fix bug with percentage calculation for a positional query on a sharded
-  database where only some of the terms occured in one shard but it matched in
+  database where only some of the terms occurred in one shard but it matched in
   another shard.  Xapian would overcount the number of weighted leaf subqueries
   by one, leading to too low a percentage score for the top match.  E.g. for a
   3 term phrase, it would score 75% instead of 100%.  This bug was introduced
