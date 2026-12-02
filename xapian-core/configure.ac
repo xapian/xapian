@@ -2,7 +2,7 @@ dnl Process this file with autoconf to produce a configure script.
 
 dnl NB When updating the version for a release, update LIBRARY_VERSION_INFO
 dnl below too.
-AC_INIT([xapian-core], [1.4.32], [https://xapian.org/bugs])
+AC_INIT([xapian-core], [1.4.33], [https://xapian.org/bugs])
 dnl See HACKING document for details of the reasons for required versions.
 AC_PREREQ([2.64])
 dnl Extract from the libtool info manual:
@@ -63,7 +63,8 @@ dnl 44:1:14 1.4.29 Fix incorrect SOVERSION in 1.4.28
 dnl 44:2:14 1.4.30 No API changes
 dnl 44:3:14 1.4.31 No API changes
 dnl 44:4:14 1.4.32 No API changes
-LIBRARY_VERSION_INFO=44:4:14
+dnl 44:5:14 1.4.33 No API changes
+LIBRARY_VERSION_INFO=44:5:14
 AC_SUBST([LIBRARY_VERSION_INFO])
 
 AC_PROG_SED

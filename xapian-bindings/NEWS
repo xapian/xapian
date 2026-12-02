@@ -1,63 +1,56 @@
-up to: 5d71e2c40def36aa0f448b3fe2338830770c6d83
-
-Xapian-bindings 1.4.33 (UNRELEASED):
+Xapian-bindings 1.4.33 (2026-12-02):
 
 Documentation:
 
+* NEWS: Fix typo in old entry.
+
 General:
 
-    bindings: Stop using deprecated $function
-    SWIG's $function was deprecated in 2008, and has been removed in
-    SWIG 4.4.0.  The replacement is the exactly equivalent (but better
-    named) $action, which was added in 2001.
-
-Packaging:
-
-Portability:
-
-CSharp:
+* Stop using `$function` in SWIG interface files.  SWIG deprecated this
+  in 2008, and it was finally removed in 2025 in SWIG 4.4.0.  The replacement
+  is the exactly equivalent (but better named) `$action`, which was added in
+  2001.
 
 Java:
 
-Lua:
+* Add tests of Database.getUuid() and Stem.getAvailableLanguages().  See #856.
 
 Perl:
 
+* Use Perl's $Config{ccflags} when compiling the Perl bindings, like the old
+  Search::Xapian bindings did.  These flags can contain -D options which change
+  the layout of perl's internal structures - for example, on 32-bit Linux,
+  -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64, which changes the size of Stat_t
+  (PL_statcache) in the interpreter structure, so every interpreter field after
+  it is at a different offset in the extension, leading to undefined behaviour.
+  The flags are filtered to remove GCC option -Wdeclaration-after-statement if
+  present, since this is not meaningful for C++.  Patch from Vitaly Lipatov.
+
 PHP:
 
-Python:
+* Add support for PHP 8.6.  Fixes #859, reported by casper.
 
-    Python/Python3: Add fixup for SWIG bug
-    The version of SWIG we use generates locking code for Python with
-    the wrong calls to release and unlock.  The bad code was introduced
-    in SWIG 4.2.0, which we started using in Xapian 1.4.25.  It's fixed
-    in SWIG 4.4.0, but upgrading to a new SWIG would be a much more
-    invasive fix.
-    Python 3.15 detects this and errors out, so this fixes compatibility
-    with Python 3.15.
-    Older versions don't complain but the director locking probably doesn't
-    work as intended.  Therefore we've applied the fix to the Python 2
-    bindings as well.
-    Reported by Maximiliano Curia in the Debian package.
+* configure: Check for php-config8.6 and php-config8.5.
+
+Python2:
+
+* Fix up incorrect use of Python GIL release and unlock API calls in
+  SWIG-generated code.  The bad code was introduced in SWIG 4.2.0, which we
+  started using in Xapian 1.4.25.  It's fixed in SWIG 4.4.0, but upgrading to a
+  new SWIG would be a much more invasive fix so for 1.4.x we fix up the
+  generated code instead.
 
 Python3:
 
-    Python/Python3: Add fixup for SWIG bug
-    The version of SWIG we use generates locking code for Python with
-    the wrong calls to release and unlock.  The bad code was introduced
-    in SWIG 4.2.0, which we started using in Xapian 1.4.25.  It's fixed
-    in SWIG 4.4.0, but upgrading to a new SWIG would be a much more
-    invasive fix.
-    Python 3.15 detects this and errors out, so this fixes compatibility
-    with Python 3.15.
-    Older versions don't complain but the director locking probably doesn't
-    work as intended.  Therefore we've applied the fix to the Python 2
-    bindings as well.
-    Reported by Maximiliano Curia in the Debian package.
+* Fix up incorrect use of Python GIL release and unlock API calls in
+  SWIG-generated code.  The bad code was introduced in SWIG 4.2.0, which we
+  started using in Xapian 1.4.25.  It's fixed in SWIG 4.4.0, but upgrading to a
+  new SWIG would be a much more invasive fix so for 1.4.x we fix up the
+  generated code instead.
 
-Ruby:
-
-Tcl:
+  Python 3.15 added a check which detects these mismatched calls and errors
+  out, so this also fixes support for Python 3.15.  Reported by Maximiliano
+  Curia in the Debian package.
 
 Xapian-bindings 1.4.32 (2026-08-13):
 
