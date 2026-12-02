@@ -1521,7 +1521,7 @@ jobs:
           **/*.log
 
   Fedora:
-    runs-on: 'ubuntu-22.04'
+    runs-on: 'ubuntu-26.04'
     container: fedora:35
     needs: makedist
     steps:
@@ -2168,7 +2168,7 @@ jobs:
           **/*.log
 
   freebsd:
-    runs-on: 'ubuntu-22.04'
+    runs-on: 'ubuntu-26.04'
     needs: makedist
     steps:
     - name: Install CCache
@@ -2243,7 +2243,7 @@ jobs:
           **/*.log
 
   dragonfly:
-    runs-on: 'ubuntu-22.04'
+    runs-on: 'ubuntu-26.04'
     needs: makedist
     steps:
     - name: Install CCache
@@ -2318,7 +2318,7 @@ jobs:
           **/*.log
 
   netbsd:
-    runs-on: 'ubuntu-22.04'
+    runs-on: 'ubuntu-26.04'
     needs: makedist
     steps:
     - name: Install CCache
@@ -2392,7 +2392,7 @@ jobs:
           **/*.log
 
   openbsd:
-    runs-on: 'ubuntu-22.04'
+    runs-on: 'ubuntu-26.04'
     needs: makedist
     steps:
     - name: Install CCache
@@ -2470,7 +2470,7 @@ jobs:
           **/*.log
 
   solaris:
-    runs-on: 'ubuntu-22.04'
+    runs-on: 'ubuntu-26.04'
     needs: makedist
     steps:
     - name: Install CCache
