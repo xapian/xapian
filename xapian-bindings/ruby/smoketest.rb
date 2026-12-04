@@ -6,7 +6,7 @@
 # Originally based on smoketest.php from the PHP4 bindings.
 #
 # Copyright (C) 2006 Networked Knowledge Systems, Inc.
-# Copyright (C) 2008,2009,2010,2011,2016,2017,2019,2025 Olly Betts
+# Copyright (C) 2008,2009,2010,2011,2016,2017,2019,2025,2026 Olly Betts
 # Copyright (C) 2010 Richard Boulton
 #
 # This program is free software; you can redistribute it and/or
@@ -46,6 +46,9 @@ class XapianSmoketest < Test::Unit::TestCase
     @doc.add_posting(@stem.call("out"), 4)
     @doc.add_posting(@stem.call("there"), 5)
     @doc.add_term("XYzzy")
+
+    @doc0 = Xapian::Document.new()
+    @doc0.data = "a\0b"
 
     @db = Xapian::WritableDatabase.new("", Xapian::DB_BACKEND_INMEMORY)
     @db.add_document(@doc)
@@ -93,6 +96,8 @@ class XapianSmoketest < Test::Unit::TestCase
   # subtests are those on which some test_foo() method depends.
   def test_000_document
     assert_not_nil(@doc)
+
+    assert_equal("a\0b", @doc0.data())
 
     assert_equal("is there anybody out there?", @doc.data())
 
