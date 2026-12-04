@@ -4,7 +4,7 @@
 -- basic functionality successfully.
 --
 -- Copyright (C) 2011 Xiaona Han
--- Copyright (C) 2011,2012,2014,2016,2017,2019,2020 Olly Betts
+-- Copyright (C) 2011,2012,2014,2016,2017,2019,2020,2026 Olly Betts
 --
 -- This program is free software; you can redistribute it and/or
 -- modify it under the terms of the GNU General Public License as
@@ -49,6 +49,11 @@ function run_tests()
 
   stem = xapian.Stem("english")
   doc = xapian.Document()
+
+  doc:set_data("a\0b")
+  expect(doc:get_data() ~= "a", true, "get_data+set_data truncates at a zero byte")
+  expect(doc:get_data(), "a\0b", "get_data+set_data doesn't transparently handle a zero byte")
+
   doc:set_data("is there anybody out there?")
   doc:add_posting(stem("is"), 1)
   doc:add_posting(stem("there"), 2)
