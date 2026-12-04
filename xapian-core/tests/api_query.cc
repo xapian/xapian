@@ -1568,3 +1568,71 @@ DEFINE_TESTCASE(orcheckbug1, backend) {
     enq.set_weighting_scheme(Xapian::BoolWeight());
     TEST_EQUAL(enq.get_mset(0, 10).size(), 0);
 }
+
+// Regression test for bug fixed in Xapian 2.2.1 (introduced in 2.2.0 by the
+// patch to fix the orcheckbug1 bug).
+DEFINE_TESTCASE(orcheckbug2, backend) {
+    Xapian::Database db = get_database("orcheckbug2",
+                                       [](Xapian::WritableDatabase& wdb,
+                                          const string&)
+                                       {
+                                           Xapian::Document doc1;
+                                           doc1.add_boolean_term("A");
+                                           doc1.add_boolean_term("C");
+                                           wdb.add_document(doc1);
+                                           wdb.add_document(doc1);
+                                           Xapian::Document doc2;
+                                           doc2.add_boolean_term("A");
+                                           doc2.add_boolean_term("D");
+                                           wdb.add_document(doc2);
+                                           Xapian::Document doc3;
+                                           doc3.add_boolean_term("B");
+                                           doc3.add_boolean_term("D");
+                                           wdb.add_document(doc3);
+                                           doc3.add_boolean_term("Z");
+                                           wdb.add_document(doc3);
+                                       });
+
+    // q1 and q2 differ in which term has the higher frequency, which affects
+    // whether the left or right branch runs out, so they cover two different
+    // cases in OrPostList::check().
+    using Xapian::Query;
+    auto q1 = Query(Query::OP_OR, "A", "B") & Query("Z");
+    auto q2 = Query(Query::OP_OR, "C", "D") & Query("Z");
+    Xapian::Enquire enq(db);
+
+    {
+        // This failed to match anything in Xapian 2.2.0.
+        enq.set_query(q1);
+        Xapian::MSet mset = enq.get_mset(0, 3);
+        TEST_EQUAL(mset.size(), 1);
+        TEST_EQUAL(*mset[0], 5);
+    }
+
+    {
+        // This failed to match anything in Xapian 2.2.0.
+        enq.set_query(q2);
+        Xapian::MSet mset = enq.get_mset(0, 3);
+        TEST_EQUAL(mset.size(), 1);
+        TEST_EQUAL(*mset[0], 5);
+    }
+
+    {
+        // Test BoolWeight too, which uses BoolOrPostList instead or
+        // OrPostList.
+        enq.set_query(q1);
+        enq.set_weighting_scheme(Xapian::BoolWeight());
+        Xapian::MSet mset = enq.get_mset(0, 3);
+        TEST_EQUAL(mset.size(), 1);
+        TEST_EQUAL(*mset[0], 5);
+    }
+    {
+        // Test BoolWeight too, which uses BoolOrPostList instead or
+        // OrPostList.
+        enq.set_query(q2);
+        enq.set_weighting_scheme(Xapian::BoolWeight());
+        Xapian::MSet mset = enq.get_mset(0, 3);
+        TEST_EQUAL(mset.size(), 1);
+        TEST_EQUAL(*mset[0], 5);
+    }
+}

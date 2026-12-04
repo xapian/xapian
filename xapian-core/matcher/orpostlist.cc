@@ -348,9 +348,11 @@ OrPostList::check(Xapian::docid did, double w_min, bool& valid)
         return decay_to_andmaybe(l, r, did, w_min, &valid);
     }
 
+    bool l_valid = true;
     if (advance_l) {
-        bool l_valid;
-        PostList* result = l->check(did, w_min - r_max, l_valid);
+        bool v;
+        PostList* result = l->check(did, w_min - r_max, v);
+        l_valid = v;
         if (result) {
             Assert(l_valid);
             delete l;
@@ -361,9 +363,11 @@ OrPostList::check(Xapian::docid did, double w_min, bool& valid)
         }
     }
 
+    bool r_valid = true;
     if (advance_r) {
-        bool r_valid;
-        PostList* result = r->check(did, w_min - l_max, r_valid);
+        bool v;
+        PostList* result = r->check(did, w_min - l_max, v);
+        r_valid = v;
         if (result) {
             Assert(r_valid);
             delete r;
@@ -379,7 +383,7 @@ OrPostList::check(Xapian::docid did, double w_min, bool& valid)
             PostList* result = r;
             r = nullptr;
             pltree->force_recalc();
-            valid = (l_did != 0);
+            valid = r_valid;
             return result;
         }
     }
@@ -389,7 +393,7 @@ OrPostList::check(Xapian::docid did, double w_min, bool& valid)
             PostList* result = l;
             l = nullptr;
             pltree->force_recalc();
-            valid = (r_did != 0);
+            valid = l_valid;
             return result;
         }
     }
