@@ -12,7 +12,7 @@ BEGIN {$SIG{__WARN__} = sub { die "Terminating test due to warning: $_[0]" } };
 
 use Test;
 use Devel::Peek;
-BEGIN { plan tests => 23 };
+BEGIN { plan tests => 25 };
 use Xapian qw(:standard);
 ok(1); # If we made it this far, we're ok.
 
@@ -22,6 +22,11 @@ ok(1); # If we made it this far, we're ok.
 # its man page ( perldoc Test ) for help writing this test script.
 
 my $doc = Xapian::Document->new();
+
+$doc->set_data("a\0b");
+ok( $doc->get_data() ne "a" );
+ok( $doc->get_data(), "a\0b" );
+
 my $data = "hello world";
 $doc->set_data($data);
 ok( $doc->get_data() eq $data );
