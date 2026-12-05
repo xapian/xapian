@@ -56,7 +56,7 @@ void unserialise_stats(const char* p, const char* p_end,
  *
  *  @return         The serialisation of the Xapian::RSet object.
  */
-std::string serialise_rset(const Xapian::RSet &omrset);
+std::string serialise_rset(const Xapian::RSet& rset);
 
 /** Unserialise a serialised Xapian::RSet object.
  *

@@ -684,7 +684,7 @@ RemoteDatabase::set_query(const Xapian::Query& query,
                           double time_limit,
                           int percent_threshold, double weight_threshold,
                           const Xapian::Weight& wtscheme,
-                          const Xapian::RSet &omrset,
+                          const Xapian::RSet& rset,
                           const vector<opt_ptr_spy>& matchspies) const
 {
     string message;
@@ -708,7 +708,7 @@ RemoteDatabase::set_query(const Xapian::Query& query,
 
     pack_string(message, wtscheme.serialise());
 
-    pack_string(message, serialise_rset(omrset));
+    pack_string(message, serialise_rset(rset));
 
     for (auto i : matchspies) {
         const string& name = i->name();

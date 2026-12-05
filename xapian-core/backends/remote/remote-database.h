@@ -187,7 +187,7 @@ class RemoteDatabase : public Xapian::Database::Internal {
      * @param percent_threshold     Lower bound on percentage score.
      * @param weight_threshold      Lower bound on weight.
      * @param wtscheme              Weighting scheme.
-     * @param omrset                The rset.
+     * @param rset                  The rset.
      * @param matchspies            The matchspies to use.
      */
     void set_query(const Xapian::Query& query,
@@ -201,7 +201,7 @@ class RemoteDatabase : public Xapian::Database::Internal {
                    double time_limit,
                    int percent_threshold, double weight_threshold,
                    const Xapian::Weight& wtscheme,
-                   const Xapian::RSet &omrset,
+                   const Xapian::RSet& rset,
                    const std::vector<opt_ptr_spy>& matchspies) const;
 
     /** Get the underlying fd this remote connection reads from.
