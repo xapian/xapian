@@ -989,9 +989,9 @@ class XAPIAN_VISIBILITY_DEFAULT TfIdfWeight : public Weight {
 
     /** Construct a TfIdfWeight
      *
-     *  @param wdf_norm_        The normalization for the wdf.
-     *  @param idf_norm_        The normalization for the idf.
-     *  @param wt_norm_         The normalization for the document weight.
+     *  @param wdf_normalization  The normalization for the wdf.
+     *  @param idf_normalization  The normalization for the idf.
+     *  @param wt_normalization   The normalization for the document weight.
      *
      * Implementing support for more normalizations of each type would require
      * extending the backend to track more statistics.

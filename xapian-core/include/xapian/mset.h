@@ -117,8 +117,8 @@ class XAPIAN_VISIBILITY_DEFAULT MSet {
      *  The weights returned by the iterator are assigned to elements of
      *  the MSet in rank order.
      *
-     *  @param begin    Begin iterator.
-     *  @param end      End iterator.
+     *  @param first    Begin iterator.
+     *  @param last     End iterator.
      *
      *  @exception Xapian::InvalidArgument is thrown if the total number of
      *             elements in the input doesn't match the total number of
