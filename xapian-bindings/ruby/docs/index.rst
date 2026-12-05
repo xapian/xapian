@@ -51,13 +51,39 @@ before passing them to Xapian, and when getting strings back from Xapian.
 The recommended way to do this is using the `String#encode
 <https://ruby-doc.org/core/String.html#method-i-encode>`_ method.
 
-.. Exceptions
-.. ##########
-.. Exceptions are thrown as SWIG exceptions instead of Xapian
-.. exceptions. This isn't done well at the moment; in future we will
-.. throw wrapped Xapian exceptions. For now, it's probably easier to
-.. catch all exceptions and try to take appropriate action based on
-.. their associated string.
+Exceptions
+##########
+
+Xapian C++ exceptions are mapped to Ruby exceptions.  Currently the
+``Xapian::Error`` class hierarchy is not wrapped, and instead exceptions
+are thrown as standard Ruby exception types, with the message set to
+the string returned by ``Xapian::Error::get_description()``.  Xapian
+exceptions map to Ruby like so:
+
+================================ =========================
+C++ exception class              Ruby exception class
+================================ =========================
+``Xapian::InvalidArgumentError`` ``InvalidArgumentError``
+``Xapian::RangeError``           ``IndexError``
+``Xapian::DatabaseError``        ``IOError``
+``Xapian::NetworkError``         ``IOError``
+================================ =========================
+
+Note that these mappings also apply to subclasses, so e.g.
+``Xapian::DatabaseOpeningError`` is also raised as ``IOError``.  Other
+exceptions are raised in Ruby as ``RuntimeError``.
+
+To check for a particular Xapian exception, you can ``rescue`` the broader Ruby
+class and then check if the message starts with the exception Xapian class
+name, e.g.::
+
+  begin
+    do_xapian_thing()
+  rescue IOError => e
+    if e.message.start_with?("DatabaseError:")
+      puts "Caught Xapian::DatabaseError"
+    end
+  end
 
 Iterators
 #########
