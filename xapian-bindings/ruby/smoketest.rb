@@ -558,4 +558,14 @@ class XapianSmoketest < Test::Unit::TestCase
     assert_equal(['starting', 'started', 'start'], a)
   end
 
+  def test_022_exception
+    begin
+      @db.replace_document(0, @doc)
+      # Should not get here
+      assert(false)
+    rescue ArgumentError => e
+      assert_equal(e.message, "InvalidArgumentError: Document ID 0 is invalid")
+    end
+  end
+
 end # class XapianSmoketest
