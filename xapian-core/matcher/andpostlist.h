@@ -104,7 +104,7 @@ class AndPostList : public PostList {
 
     /** Allocate plist and max_wt arrays of @a n_kids each.
      *
-     *  @exception  std::bad_alloc.
+     *  @exception  std::bad_alloc  Memory allocation failed.
      */
     void allocate_plist_and_max_wt();
 

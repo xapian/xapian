@@ -159,7 +159,7 @@ class Matcher {
      *  @param first            Zero-based index of the first result to return
      *                          (which supports retrieving pages of results).
      *  @param maxitems         The maximum number of documents to return.
-     *  @param checkatleast     Check at least this many documents.  By default
+     *  @param check_at_least   Check at least this many documents.  By default
      *                          Xapian will avoiding considering documents
      *                          which it can prove can't match, which is faster
      *                          but can result in a loose bounds on and a poor
@@ -167,15 +167,10 @@ class Matcher {
      *                          setting checkatleast higher allows trading off
      *                          speed for tighter bounds and a more accurate
      *                          estimate.
-     *  @param mset             MSet object to full in
      *  @param stats            Collated stats
      *  @param wtscheme         Weight object to use as factory
      *  @param mdecider         MatchDecider to use (NULL for none)
      *  @param sorter           KeyMaker for sort keys (NULL for none)
-     *  @param collapse_key     value slot to collapse on (Xapian::BAD_VALUENO
-     *                          which means no collapsing)
-     *  @param collapse_max     Maximum number of documents with the same key
-     *                          to allow
      *  @param collapse_key     value slot to collapse on (Xapian::BAD_VALUENO
      *                          which means no collapsing)
      *  @param collapse_max     Maximum number of documents with the same key

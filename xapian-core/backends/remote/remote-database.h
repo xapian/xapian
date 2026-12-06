@@ -182,7 +182,7 @@ class RemoteDatabase : public Xapian::Database::Internal {
      * @param sort_key              The value number to sort on.
      * @param sort_by               Which order to apply sorts in.
      * @param sort_value_forward    Sort order for values.
-     * @param time_limit_           Seconds to reduce check_at_least after
+     * @param time_limit            Seconds to reduce check_at_least after
      *                              (or <= 0 for no limit).
      * @param percent_threshold     Lower bound on percentage score.
      * @param weight_threshold      Lower bound on weight.

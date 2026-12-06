@@ -529,7 +529,7 @@ class GlassTable {
      *  by an exception.  In case of error, changes made will not be
      *  committed to the Btree - they will be discarded.
      *
-     *  @param new_revision  The new revision number to store.  This must
+     *  @param revision  The new revision number to store.  This must
      *          be greater than the current revision number.  FIXME: If
      *          we support rewinding to a previous revision, maybe this
      *          needs to be greater than any previously used revision.

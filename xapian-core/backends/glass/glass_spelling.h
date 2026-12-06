@@ -95,10 +95,7 @@ class GlassSpellingTable : public GlassLazyTable {
     GlassSpellingTable(int fd, off_t offset_, bool readonly)
         : GlassLazyTable("spelling", fd, offset_, readonly) { }
 
-    /** Merge in batched-up changes.
-     *
-     *  @return Updated upperbound on the word frequency.
-     */
+    /// Merge in batched-up changes.
     void merge_changes();
 
     void add_word(std::string_view word, Xapian::termcount freqinc);

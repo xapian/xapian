@@ -220,7 +220,7 @@ class GlassDatabase : public Xapian::Database::Internal {
      *             unsupported format.  This implies that the database was
      *             created by an older or newer version of Xapian.
      *
-     *  @param dbdir directory holding glass tables
+     *  @param db_dir_ directory holding glass tables
      *
      *  @param block_size Block size, in bytes, to use when creating
      *                    tables.  This is only important, and has the

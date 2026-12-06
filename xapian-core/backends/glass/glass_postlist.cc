@@ -293,7 +293,7 @@ class Glass::PostlistChunkReader {
     /** Initialise the postlist chunk reader.
      *
      *  @param first_did  First document id in this chunk.
-     *  @param data       The tag string with the header removed.
+     *  @param data_      The tag string with the header removed.
      */
     PostlistChunkReader(Xapian::docid first_did, const string & data_)
         : data(data_), pos(data.data()), end(pos + data.length()), at_end(data.empty()), did(first_did)

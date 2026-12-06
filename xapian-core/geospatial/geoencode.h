@@ -54,8 +54,6 @@ encode(double lat, double lon, std::string & result);
  * @param lat_ref A reference to a value to return the latitude in.
  * @param lon_ref A reference to a value to return the longitude in.
  *
- * @returns The decoded coordinate.
- *
  * No errors will be returned; any junk at the end of the value (ie, after the
  * first 6 bytes) will be ignored, and it is possible for invalid inputs to
  * result in out-of-range longitudes.
@@ -70,8 +68,6 @@ decode(const char * value, size_t len, double & lat_ref, double & lon_ref);
  * @param lat_ref A reference to a value to return the latitude in.
  * @param lon_ref A reference to a value to return the longitude in.
  *
- * @returns The decoded coordinate.
- *
  * No errors will be returned; any junk at the end of the value (ie, after the
  * first 6 bytes) will be ignored, and it is possible for invalid inputs to
  * result in out-of-range longitudes.
@@ -79,7 +75,7 @@ decode(const char * value, size_t len, double & lat_ref, double & lon_ref);
 static inline void
 decode(const std::string & value, double & lat_ref, double & lon_ref)
 {
-    return GeoEncode::decode(value.data(), value.size(), lat_ref, lon_ref);
+    GeoEncode::decode(value.data(), value.size(), lat_ref, lon_ref);
 }
 
 /** A class for decoding coordinates within a bounding box.
