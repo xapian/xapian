@@ -2,7 +2,7 @@
  * @brief XML (and HTML) parser
  */
 /* Copyright 1999,2000,2001 BrightStation PLC
- * Copyright 2002,2006,2008,2009,2011,2016,2020,2023 Olly Betts
+ * Copyright 2002,2006,2008,2009,2011,2016,2020,2023,2026 Olly Betts
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License as
@@ -29,7 +29,6 @@ class XmlParser {
     const char* attribute_data;
     mutable size_t attribute_len;
 
-  protected:
     /** Control HTML-specific handling.
      *
      *  Defaults to XML, which means no HTML-specific handling.
@@ -44,12 +43,13 @@ class XmlParser {
      *  Note: The order here is relied on by tests for <= XHTML and >= HTML (to
      *  gate HTML-specific behaviour such as case insensitive tag names).
      */
-    enum { XML, XHTML, HTML, HTML_IN_SCRIPT } state = XML;
+    enum { XML, XHTML, HTML, HTML_IN_SCRIPT } mode = XML;
 
+  protected:
     std::string charset;
 
     /// Protected constructor for HtmlParser subclass.
-    explicit XmlParser(bool) : state(HTML) { }
+    explicit XmlParser(bool) : mode(HTML) { }
 
     static void decode_entities(std::string& s);
 

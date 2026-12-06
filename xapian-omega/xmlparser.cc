@@ -86,7 +86,7 @@ XmlParser::get_attribute(const string& name, string& value) const
         size_t len = p - start;
         bool found = (name.size() == len);
         if (found) {
-            if (state <= XHTML) {
+            if (mode <= XHTML) {
                 // XML attribute names are case sensitive.
                 found = memcmp(start, name.data(), len) == 0;
             } else {
@@ -249,7 +249,7 @@ XmlParser::parse(string_view text)
             unsigned char ch = *(p + 1);
 
             // Opening tag, closing tag, or comment/SGML declaration.
-            if ((state != HTML_IN_SCRIPT && Xapian::C::isalpha(ch)) ||
+            if ((mode != HTML_IN_SCRIPT && Xapian::C::isalpha(ch)) ||
                 ch == '/' || ch == '!') {
                 break;
             }
@@ -265,7 +265,7 @@ XmlParser::parse(string_view text)
                 if (strchr(" \t\r\n", p[5]) == nullptr) break;
 
                 // If parsing HTML switch to XHTML mode.
-                if (state >= HTML) state = XHTML;
+                if (mode >= HTML) mode = XHTML;
 
                 auto decl_end = find(p + 6, text.end(), '?');
                 if (decl_end == text.end()) break;
@@ -333,7 +333,7 @@ XmlParser::parse(string_view text)
                     p = find(p + 1, text.end(), '>');
 
                 if (p != text.end()) {
-                    if (state != XML) {
+                    if (mode != XML) {
                         // Check for htdig's "ignore this bit" comments.
                         if (p - start == CONST_STRLEN("htdig_noindex") + 2 &&
                             memcmp(&*start, "htdig_noindex",
@@ -478,7 +478,7 @@ XmlParser::parse(string_view text)
 
             p = find_if(start, text.end(), p_nottag);
             string tag(start, p);
-            if (state >= HTML) {
+            if (mode >= HTML) {
                 // Convert tagname to lowercase.
                 lowercase_string(tag);
             }
@@ -486,8 +486,8 @@ XmlParser::parse(string_view text)
             if (closing) {
                 if (!closing_tag(tag))
                     return;
-                if (state == HTML_IN_SCRIPT && tag == "script")
-                    state = HTML;
+                if (mode == HTML_IN_SCRIPT && tag == "script")
+                    mode = HTML;
             }
 
             start = p;
@@ -546,10 +546,10 @@ XmlParser::parse(string_view text)
                         return;
                 }
 
-                if (state == HTML && tag == "script") {
+                if (mode == HTML && tag == "script") {
                     // In HTML <script> tags we ignore opening tags to avoid
                     // problems with "a<b".
-                    state = HTML_IN_SCRIPT;
+                    mode = HTML_IN_SCRIPT;
                 }
 
                 if (start != text.end() && *start == '>') ++start;

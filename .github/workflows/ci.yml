@@ -1132,6 +1132,9 @@ jobs:
         # The cache folder will be placed in the build directory,
         #  so make sure it doesn't conflict with anything!
         actions-cache-folder: 'emsdk-cache'
+        # Workaround bug in 7.0.2 and 7.0.3:
+        # https://github.com/emscripten-core/emscripten/issues/28568
+        emsdk-version: 7.0.1
     - name: Use Node.js
       uses: actions/setup-node@v7
     - name: configure
