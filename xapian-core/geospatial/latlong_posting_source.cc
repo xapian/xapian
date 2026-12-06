@@ -220,11 +220,11 @@ LatLongDistancePostingSource::unserialise_with_registry(const string &s,
     double new_k2 = unserialise_double(&p, end);
 
     valueno new_slot;
-    string new_serialised_centre;
-    string new_metric_name;
+    string_view new_serialised_centre;
+    string_view new_metric_name;
     if (!unpack_uint(&p, end, &new_slot) ||
-        !unpack_string(&p, end, new_serialised_centre) ||
-        !unpack_string(&p, end, new_metric_name)) {
+        !unpack_string_view(&p, end, new_serialised_centre) ||
+        !unpack_string_view(&p, end, new_metric_name)) {
         throw SerialisationError("Bad serialised LatLongDistancePostingSource");
     }
 

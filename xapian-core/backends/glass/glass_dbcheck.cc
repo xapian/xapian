@@ -339,8 +339,8 @@ check_glass_table(const char* tablename, string_view db_dir, int fd,
                 end = p + cursor->current_tag.size();
 
                 while (true) {
-                    string value;
-                    if (!unpack_string(&p, end, value)) {
+                    string_view value;
+                    if (!unpack_string_view(&p, end, value)) {
                         if (out)
                             *out << "Failed to unpack value from chunk" << endl;
                         ++errors;

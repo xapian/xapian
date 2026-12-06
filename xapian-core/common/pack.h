@@ -483,6 +483,33 @@ unpack_string(const char** p, const char* end, std::string& result)
     return true;
 }
 
+/** Decode a std::string_view from a string.
+ *
+ *  @param p        Pointer to pointer to the current position in the string.
+ *  @param end      Pointer to the end of the string.
+ *  @param result   Where to store the result.
+ *
+ *  NB The result references the buffer which @a p points into.
+ */
+inline bool
+unpack_string_view(const char** p, const char* end, std::string_view& result)
+{
+    size_t len;
+    if (rare(!unpack_uint(p, end, &len))) {
+        return false;
+    }
+
+    const char*& ptr = *p;
+    if (rare(len > size_t(end - ptr))) {
+        ptr = nullptr;
+        return false;
+    }
+
+    result = std::string_view(ptr, len);
+    ptr += len;
+    return true;
+}
+
 /** Decode a std::string from a string and append.
  *
  *  @param p        Pointer to pointer to the current position in the string.

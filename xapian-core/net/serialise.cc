@@ -1,7 +1,7 @@
 /** @file
  * @brief functions to convert Xapian objects to strings and back
  */
-/* Copyright (C) 2006-2024 Olly Betts
+/* Copyright (C) 2006-2026 Olly Betts
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -159,7 +159,7 @@ serialise_rset(const Xapian::RSet &rset)
 }
 
 Xapian::RSet
-unserialise_rset(const string &s)
+unserialise_rset(string_view s)
 {
     Xapian::RSet rset;
 
@@ -230,11 +230,11 @@ unserialise_document(string_view s)
     if (!unpack_uint(&p, p_end, &n_values)) {
         unpack_throw_serialisation_error(p);
     }
-    string value;
     for ( ; n_values; --n_values) {
         Xapian::valueno slot;
+        string_view value;
         if (!unpack_uint(&p, p_end, &slot) ||
-            !unpack_string(&p, p_end, value)) {
+            !unpack_string_view(&p, p_end, value)) {
             unpack_throw_serialisation_error(p);
         }
         doc.add_value(slot, value);
@@ -244,10 +244,10 @@ unserialise_document(string_view s)
     if (!unpack_uint(&p, p_end, &n_terms)) {
         unpack_throw_serialisation_error(p);
     }
-    string term;
     for ( ; n_terms; --n_terms) {
+        string_view term;
         Xapian::termcount wdf;
-        if (!unpack_string(&p, p_end, term) ||
+        if (!unpack_string_view(&p, p_end, term) ||
             !unpack_uint(&p, p_end, &wdf)) {
             unpack_throw_serialisation_error(p);
         }

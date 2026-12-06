@@ -503,12 +503,12 @@ RemoteServer::msg_query(string_view message_in)
     const char *p_end = p + message_in.size();
 
     // Unserialise the Query.
-    string serialisation;
-    if (!unpack_string(&p, p_end, serialisation)) {
+    string_view serialised_query;
+    if (!unpack_string_view(&p, p_end, serialised_query)) {
         throw Xapian::NetworkError("Bad MSG_QUERY");
     }
 
-    Xapian::Query query(Xapian::Query::unserialise(serialisation, reg));
+    Xapian::Query query(Xapian::Query::unserialise(serialised_query, reg));
 
     // Unserialise assorted Enquire settings.
     Xapian::termcount qlen;
@@ -562,8 +562,8 @@ RemoteServer::msg_query(string_view message_in)
     }
 
     // Unserialise the Weight object.
-    string wtname;
-    if (!unpack_string(&p, p_end, wtname)) {
+    string_view wtname;
+    if (!unpack_string_view(&p, p_end, wtname)) {
         throw Xapian::NetworkError("Bad MSG_QUERY");
     }
 
@@ -572,38 +572,45 @@ RemoteServer::msg_query(string_view message_in)
         // Note: user weighting schemes should be registered by adding them to
         // a Registry, and setting the context using
         // RemoteServer::set_registry().
-        throw Xapian::InvalidArgumentError("Weighting scheme " +
-                                           wtname + " not registered");
+        string m = "Weighting scheme ";
+        m += wtname;
+        m += " not registered";
+        throw Xapian::InvalidArgumentError(m);
     }
 
-    if (!unpack_string(&p, p_end, serialisation)) {
+    string serialised_weight;
+    if (!unpack_string(&p, p_end, serialised_weight)) {
         throw Xapian::NetworkError("Bad MSG_QUERY");
     }
-    unique_ptr<Xapian::Weight> wt(wttype->unserialise(serialisation));
+    unique_ptr<Xapian::Weight> wt(wttype->unserialise(serialised_weight));
 
     // Unserialise the RSet object.
-    if (!unpack_string(&p, p_end, serialisation)) {
+    string_view serialised_rset;
+    if (!unpack_string_view(&p, p_end, serialised_rset)) {
         throw Xapian::NetworkError("Bad MSG_QUERY");
     }
-    Xapian::RSet rset = unserialise_rset(serialisation);
+    Xapian::RSet rset = unserialise_rset(serialised_rset);
 
     // Unserialise any MatchSpy objects.
+    string serialised_spy;
     vector<Xapian::Internal::opt_intrusive_ptr<Xapian::MatchSpy>> matchspies;
     while (p != p_end) {
-        string spytype;
-        if (!unpack_string(&p, p_end, spytype)) {
+        string_view spytype;
+        if (!unpack_string_view(&p, p_end, spytype)) {
             throw Xapian::NetworkError("Bad MSG_QUERY");
         }
         const Xapian::MatchSpy * spyclass = reg.get_match_spy(spytype);
         if (spyclass == nullptr) {
-            throw Xapian::InvalidArgumentError("Match spy " + spytype +
-                                               " not registered");
+            string m = "Match spy ";
+            m += spytype;
+            m += " not registered";
+            throw Xapian::InvalidArgumentError(m);
         }
 
-        if (!unpack_string(&p, p_end, serialisation)) {
+        if (!unpack_string(&p, p_end, serialised_spy)) {
             throw Xapian::NetworkError("Bad MSG_QUERY");
         }
-        matchspies.push_back(spyclass->unserialise(serialisation,
+        matchspies.push_back(spyclass->unserialise(serialised_spy,
                                                    reg)->release());
     }
 
@@ -626,19 +633,21 @@ RemoteServer::msg_query(string_view message_in)
     Xapian::termcount first;
     Xapian::termcount maxitems;
     Xapian::termcount check_at_least;
-    string sorter_type;
+    string_view sorter_type;
     if (!unpack_uint(&p, p_end, &first) ||
         !unpack_uint(&p, p_end, &maxitems) ||
         !unpack_uint(&p, p_end, &check_at_least) ||
-        !unpack_string(&p, p_end, sorter_type)) {
+        !unpack_string_view(&p, p_end, sorter_type)) {
         throw Xapian::NetworkError("Bad MSG_GETMSET");
     }
     unique_ptr<Xapian::KeyMaker> sorter;
     if (!sorter_type.empty()) {
         const Xapian::KeyMaker* sorterclass = reg.get_key_maker(sorter_type);
         if (sorterclass == nullptr) {
-            throw Xapian::InvalidArgumentError("KeyMaker " + sorter_type +
-                                               " not registered");
+            string m = "KeyMaker ";
+            m += sorter_type;
+            m += " not registered";
+            throw Xapian::InvalidArgumentError(m);
         }
 
         string serialised_sorter;
@@ -907,8 +916,8 @@ RemoteServer::msg_replacedocumentterm(string_view message)
 
     const char *p = message.data();
     const char *p_end = p + message.size();
-    string unique_term;
-    if (!unpack_string(&p, p_end, unique_term)) {
+    string_view unique_term;
+    if (!unpack_string_view(&p, p_end, unique_term)) {
         throw Xapian::NetworkError("Bad MSG_REPLACEDOCUMENTTERM");
     }
     string_view s(p, p_end - p);
@@ -949,8 +958,8 @@ RemoteServer::msg_setmetadata(string_view message)
         throw_read_only();
     const char *p = message.data();
     const char *p_end = p + message.size();
-    string key;
-    if (!unpack_string(&p, p_end, key)) {
+    string_view key;
+    if (!unpack_string_view(&p, p_end, key)) {
         throw Xapian::NetworkError("Bad MSG_SETMETADATA");
     }
     string val(p, p_end - p);
@@ -1048,8 +1057,8 @@ RemoteServer::msg_addsynonym(string_view message)
     const char* p = message.data();
     const char* p_end = p + message.size();
     // Get the term
-    string term;
-    if (!unpack_string(&p, p_end, term)) {
+    string_view term;
+    if (!unpack_string_view(&p, p_end, term)) {
         throw Xapian::NetworkError("Bad MSG_ADDSYNONYM");
     }
     wdb->add_synonym(term, string_view(p, p_end - p));
@@ -1064,8 +1073,8 @@ RemoteServer::msg_removesynonym(string_view message)
     const char* p = message.data();
     const char* p_end = p + message.size();
     // Get the term
-    string term;
-    if (!unpack_string(&p, p_end, term)) {
+    string_view term;
+    if (!unpack_string_view(&p, p_end, term)) {
         throw Xapian::NetworkError("Bad MSG_REMOVESYNONYM");
     }
     wdb->remove_synonym(term, string_view(p, p_end - p));

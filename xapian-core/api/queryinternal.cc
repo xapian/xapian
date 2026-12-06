@@ -1109,8 +1109,8 @@ Query::Internal::unserialise(const char ** p, const char * end,
                 }
                 slot += 15;
             }
-            string begin;
-            if (!unpack_string(p, end, begin)) {
+            string_view begin;
+            if (!unpack_string_view(p, end, begin)) {
                 unpack_throw_serialisation_error(*p);
             }
             if (ch & 0x10) {
@@ -1118,8 +1118,8 @@ Query::Internal::unserialise(const char ** p, const char * end,
                 return new Xapian::Internal::QueryValueGE(slot, begin);
             }
 
-            string end_;
-            if (!unpack_string(p, end, end_)) {
+            string_view end_;
+            if (!unpack_string_view(p, end, end_)) {
                 unpack_throw_serialisation_error(*p);
             }
             if (begin.empty()) {
@@ -1146,10 +1146,10 @@ Query::Internal::unserialise(const char ** p, const char * end,
                     op combiner = static_cast<op>(*(*p)++);
                     unsigned edit_distance;
                     size_t fixed_prefix_len;
-                    string pattern;
+                    string_view pattern;
                     if (!unpack_uint(p, end, &edit_distance) ||
                         !unpack_uint(p, end, &fixed_prefix_len) ||
-                        !unpack_string(p, end, pattern)) {
+                        !unpack_string_view(p, end, pattern)) {
                         throw SerialisationError("not enough data");
                     }
                     using Xapian::Internal::QueryEditDistance;
@@ -1167,8 +1167,8 @@ Query::Internal::unserialise(const char ** p, const char * end,
                     }
                     int flags = static_cast<unsigned char>(*(*p)++);
                     op combiner = static_cast<op>(*(*p)++);
-                    string pattern;
-                    if (!unpack_string(p, end, pattern)) {
+                    string_view pattern;
+                    if (!unpack_string_view(p, end, pattern)) {
                         throw SerialisationError("not enough data");
                     }
                     return new Xapian::Internal::QueryWildcard(pattern,
@@ -1177,8 +1177,8 @@ Query::Internal::unserialise(const char ** p, const char * end,
                                                                combiner);
                 }
                 case 0x0c: { // PostingSource
-                    string name;
-                    if (!unpack_string(p, end, name)) {
+                    string_view name;
+                    if (!unpack_string_view(p, end, name)) {
                         throw SerialisationError("not enough data");
                     }
 

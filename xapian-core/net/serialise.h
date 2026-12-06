@@ -1,7 +1,7 @@
 /** @file
  * @brief functions to convert classes to strings and back
  */
-/* Copyright (C) 2006,2007,2008,2009,2012,2014,2024 Olly Betts
+/* Copyright (C) 2006,2007,2008,2009,2012,2014,2024,2026 Olly Betts
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -64,7 +64,7 @@ std::string serialise_rset(const Xapian::RSet& rset);
  *
  *  @return         The unserialised Xapian::RSet object.
  */
-Xapian::RSet unserialise_rset(const std::string &s);
+Xapian::RSet unserialise_rset(std::string_view s);
 
 /** Serialise a Xapian::Document object.
  *

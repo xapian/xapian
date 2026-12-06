@@ -175,8 +175,8 @@ MultiValueKeyMaker::unserialise(const string& serialised,
         unsigned char bits = *p++;
         reverse = (bits & KEYSPEC_REVERSE);
         if (bits & KEYSPEC_DEFVALUE) {
-            string defvalue;
-            if (!unpack_string(&p, end, defvalue)) {
+            string_view defvalue;
+            if (!unpack_string_view(&p, end, defvalue)) {
                 unpack_throw_serialisation_error(p);
             }
             result->add_value(slot, reverse, defvalue);

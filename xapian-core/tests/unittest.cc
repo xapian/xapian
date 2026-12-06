@@ -369,6 +369,14 @@ packstring1_helper(size_t len)
         TEST_EQUAL(r.size(), len);
         TEST_EQUAL(r.find_first_not_of('x'), r.npos);
         TEST(p == p_end);
+
+        string_view v;
+        p = s.data();
+        TEST(unpack_string_view(&p, p_end, v));
+        TEST_EQUAL(v.size(), len);
+        TEST_EQUAL(v.find_first_not_of('x'), v.npos);
+        TEST_EQUAL(v.data() + v.size(), p);
+        TEST(p == p_end);
     }
     s += 'x';
     {
@@ -380,6 +388,14 @@ packstring1_helper(size_t len)
         TEST_EQUAL(r.size(), len);
         TEST_EQUAL(r.find_first_not_of('x'), r.npos);
         TEST_EQUAL(p_end - p, 1);
+
+        string_view v;
+        p = s.data();
+        TEST(unpack_string_view(&p, p_end, v));
+        TEST_EQUAL(v.size(), len);
+        TEST_EQUAL(v.find_first_not_of('x'), v.npos);
+        TEST_EQUAL(v.data() + v.size(), p);
+        TEST_EQUAL(p_end - p, 1);
     }
     // Test truncated encodings fail to unpack.
     size_t trunc_len = s.size() - 2;
@@ -389,11 +405,16 @@ packstring1_helper(size_t len)
         string r;
         TEST(!unpack_string(&p, p_end, r));
         TEST(!p);
+
+        string_view v;
+        p = s.data();
+        TEST(!unpack_string_view(&p, p_end, v));
+        TEST(!p);
         trunc_len >>= 1;
     } while (trunc_len);
 }
 
-// Test pack_string() and unpack_string().
+// Test pack_string(), unpack_string() and unpack_string_view().
 static void test_packstring1()
 {
     packstring1_helper(0);

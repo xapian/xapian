@@ -52,9 +52,9 @@ unserialise_error(const string &serialised_error, const string &prefix,
     if (p != end) {
         char type = *p++;
 
-        string context;
+        string_view context;
         string msg(prefix);
-        if (!unpack_string(&p, end, context) ||
+        if (!unpack_string_view(&p, end, context) ||
             !unpack_string_append(&p, end, msg)) {
             unpack_throw_serialisation_error(p);
         }

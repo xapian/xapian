@@ -103,8 +103,8 @@ DatabaseMaster::write_changesets_to_fd(int fd,
     } else {
         const char * ptr = start_revision.data();
         const char * end = ptr + start_revision.size();
-        string request_uuid;
-        if (!unpack_string(&ptr, end, request_uuid)) {
+        string_view request_uuid;
+        if (!unpack_string_view(&ptr, end, request_uuid)) {
             unpack_throw_serialisation_error(ptr);
         }
         string db_uuid = db.internal->get_uuid();
