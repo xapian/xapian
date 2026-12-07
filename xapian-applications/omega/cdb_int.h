@@ -24,6 +24,7 @@ struct cdb_rl {
   struct cdb_rec rec[254];
 };
 
+#if 0 // Not used or declared in Xapian.
 int _cdb_make_write(struct cdb_make *cdbmp,
 		    const char *ptr, unsigned len);
 int _cdb_make_fullwrite(int fd, const char *buf, unsigned len);
@@ -31,3 +32,4 @@ int _cdb_make_flush(struct cdb_make *cdbmp);
 int _cdb_make_add(struct cdb_make *cdbmp, unsigned hval,
                   const void *key, unsigned klen,
                   const void *val, unsigned vlen);
+#endif
