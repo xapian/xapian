@@ -84,8 +84,13 @@ static bool unique_unused;
 /// Track if the current record is being skipping.
 static bool skipping_record = false;
 
+// All prefix_needs_colon() callers currently pass `char`.  If in future we
+// need to pass a Unicode code point then this will make sure we know to
+// adjust the code.
+bool prefix_needs_colon(const string& prefix, unsigned ch) = delete;
+
 static inline bool
-prefix_needs_colon(const string & prefix, unsigned ch)
+prefix_needs_colon(const string& prefix, char ch)
 {
     if (!Xapian::C::isupper(ch) && ch != ':') return false;
     string::size_type len = prefix.length();
