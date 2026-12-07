@@ -1271,7 +1271,9 @@ run_actions(vector<Action>::const_iterator action_it,
                       case UNIQUE_WARN_SKIP:
                         report_location(diag, fname, line_no);
                         cerr << "UNIQUE action on empty text\n";
-                      default:
+                        break;
+                      case UNIQUE_NEW:
+                      case UNIQUE_SKIP:
                         break;
                     }
                     switch (unique_missing) {
@@ -1504,7 +1506,9 @@ index_file(const char *fname, istream &stream,
               case UNIQUE_WARN_SKIP:
                 report_location(diag, fname, line_no);
                 cerr << "UNIQUE action unused in this record\n";
-              default:
+                break;
+              case UNIQUE_NEW:
+              case UNIQUE_SKIP:
                 break;
             }
             switch (unique_missing) {
