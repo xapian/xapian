@@ -1,3 +1,21 @@
+Xapian-bindings 2.2.1 (2026-12-08):
+
+Lua:
+
+* Add test coverage for handling of strings with embedded zero bytes.  See #46.
+
+Perl:
+
+* Add test coverage for handling of strings with embedded zero bytes.  See #46.
+
+Ruby:
+
+* Add test coverage for handling of strings with embedded zero bytes.  See #46.
+
+* Add test coverage for exception handling.
+
+* Document how Xapian C++ exceptions are wrapped for Ruby.
+
 Xapian-bindings 2.2.0 (2026-12-02):
 
 Documentation:

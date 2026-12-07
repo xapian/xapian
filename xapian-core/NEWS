@@ -1,3 +1,29 @@
+Xapian-core 2.2.1 (2026-12-08):
+
+matcher:
+
+* Fix regression in OrPostList::check() introduced by changes in 2.2.0.
+  Reported by Sylvain Taverne to the xapian-discuss list.
+
+remote backend:
+
+* Eliminate some copying of data when when decoding remote protocol messages.
+
+documentation:
+
+* NEWS: Fix minor typos.
+
+* AUTHORS: Add missing entry.
+
+* Fix incorrect `@param` names in API documentation comments.
+
+portability:
+
+* Adjust bitfield so MSVC should pack it like other compilers do.
+
+* Avoid using reserved identifiers _Compare and _RandomAccessIterator for
+  template parameter names.
+
 Xapian-core 2.2.0 (2026-12-02):
 
 API:

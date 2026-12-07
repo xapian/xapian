@@ -1,3 +1,23 @@
+Omega 2.2.1 (2026-12-08):
+
+indexers:
+
+* omindex:
+
+  + Properly handle XLSX numeric date codes which don't fit in a 32-bit
+    integer (probably very rare in practice - the issue was spotted in the
+    source code rather than by indexing XLSX files).
+
+portability:
+
+* Use standard C++11 variadic macros instead of GNU-style variadic macros.
+
+* Avoid compiler warnings about truncating the return value of `read()`.  We
+  are reading at most 4096 bytes in these cases so truncation isn't actually
+  possible.
+
+* Mark a file-scope const array as `static`.
+
 Omega 2.2.0 (2026-12-02)
 
 indexers:
