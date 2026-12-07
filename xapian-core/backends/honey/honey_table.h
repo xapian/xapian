@@ -696,6 +696,7 @@ class HoneyTable {
 
     bool is_open() const { return store.is_open(); }
 
+    [[noreturn]]
     static void throw_database_closed() {
         throw Xapian::DatabaseClosedError("Closed!");
     }
