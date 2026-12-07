@@ -112,8 +112,11 @@ class Document::Internal : public Xapian::Internal::intrusive_base {
      *
      *  It's OK for this to be true when there aren't any modifications (it
      *  just means that the backend can't shortcut as directly).
+     *
+     *  NB: This needs to have the same type as the other member of the
+     *  bitfield or else MSVC (and clang-cl) won't pack them together.
      */
-    mutable bool positions_modified_ : 1;
+    mutable Xapian::doccount positions_modified_ : 1;
 
     /** Ensure terms have been fetched from @a database.
      *
