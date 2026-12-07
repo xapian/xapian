@@ -102,16 +102,16 @@ namespace Heap {
 
 // push_heap
 
-template <class _Compare, class _RandomAccessIterator>
+template <class Compare, class RandomAccessIterator>
 void
-sift_up_(_RandomAccessIterator first, _RandomAccessIterator last, _Compare comp,
-          typename std::iterator_traits<_RandomAccessIterator>::difference_type len)
+sift_up_(RandomAccessIterator first, RandomAccessIterator last, Compare comp,
+          typename std::iterator_traits<RandomAccessIterator>::difference_type len)
 {
-    typedef typename std::iterator_traits<_RandomAccessIterator>::value_type value_type;
+    typedef typename std::iterator_traits<RandomAccessIterator>::value_type value_type;
     if (len > 1)
     {
         len = (len - 2) / 2;
-        _RandomAccessIterator ptr = first + len;
+        RandomAccessIterator ptr = first + len;
         if (comp(*ptr, *--last))
         {
             value_type t(std::move(*last));
@@ -129,24 +129,24 @@ sift_up_(_RandomAccessIterator first, _RandomAccessIterator last, _Compare comp,
     }
 }
 
-template <class _RandomAccessIterator, class _Compare>
+template <class RandomAccessIterator, class Compare>
 inline
 void
-push(_RandomAccessIterator first, _RandomAccessIterator last, _Compare comp)
+push(RandomAccessIterator first, RandomAccessIterator last, Compare comp)
 {
     sift_up_(first, last, comp, last - first);
 }
 
 // pop_heap
 
-template <class _Compare, class _RandomAccessIterator>
+template <class Compare, class RandomAccessIterator>
 void
-sift_down_(_RandomAccessIterator first, _Compare comp,
-            typename std::iterator_traits<_RandomAccessIterator>::difference_type len,
-            _RandomAccessIterator start)
+sift_down_(RandomAccessIterator first, Compare comp,
+            typename std::iterator_traits<RandomAccessIterator>::difference_type len,
+            RandomAccessIterator start)
 {
-    typedef typename std::iterator_traits<_RandomAccessIterator>::difference_type difference_type;
-    typedef typename std::iterator_traits<_RandomAccessIterator>::value_type value_type;
+    typedef typename std::iterator_traits<RandomAccessIterator>::difference_type difference_type;
+    typedef typename std::iterator_traits<RandomAccessIterator>::value_type value_type;
     // left-child of start is at 2 * start + 1
     // right-child of start is at 2 * start + 2
     difference_type child = start - first;
@@ -155,7 +155,7 @@ sift_down_(_RandomAccessIterator first, _Compare comp,
         return;
 
     child = 2 * child + 1;
-    _RandomAccessIterator child_i = first + child;
+    RandomAccessIterator child_i = first + child;
 
     if ((child + 1) < len && comp(*child_i, *(child_i + 1))) {
         // right-child exists and is greater than left-child
@@ -193,11 +193,11 @@ sift_down_(_RandomAccessIterator first, _Compare comp,
     *start = std::move(top);
 }
 
-template <class _Compare, class _RandomAccessIterator>
+template <class Compare, class RandomAccessIterator>
 inline
 void
-pop_heap_(_RandomAccessIterator first, _RandomAccessIterator last, _Compare comp,
-           typename std::iterator_traits<_RandomAccessIterator>::difference_type len)
+pop_heap_(RandomAccessIterator first, RandomAccessIterator last, Compare comp,
+           typename std::iterator_traits<RandomAccessIterator>::difference_type len)
 {
     if (len > 1)
     {
@@ -207,58 +207,58 @@ pop_heap_(_RandomAccessIterator first, _RandomAccessIterator last, _Compare comp
     }
 }
 
-template <class _RandomAccessIterator, class _Compare>
+template <class RandomAccessIterator, class Compare>
 inline
 void
-pop(_RandomAccessIterator first, _RandomAccessIterator last, _Compare comp)
+pop(RandomAccessIterator first, RandomAccessIterator last, Compare comp)
 {
     pop_heap_(first, last, comp, last - first);
 }
 
-template <class _Compare, class _RandomAccessIterator>
+template <class Compare, class RandomAccessIterator>
 inline
 void
-replace_heap_(_RandomAccessIterator first, _Compare comp,
-              typename std::iterator_traits<_RandomAccessIterator>::difference_type len)
+replace_heap_(RandomAccessIterator first, Compare comp,
+              typename std::iterator_traits<RandomAccessIterator>::difference_type len)
 {
     sift_down_(first, comp, len, first);
 }
 
 // Replace the tip of the heap then call replace() to restore the invariant.
-template <class _RandomAccessIterator, class _Compare>
+template <class RandomAccessIterator, class Compare>
 inline void
-replace(_RandomAccessIterator first, _RandomAccessIterator last, _Compare comp)
+replace(RandomAccessIterator first, RandomAccessIterator last, Compare comp)
 {
     replace_heap_(first, comp, last - first);
 }
 
-template <class _Compare, class _RandomAccessIterator>
+template <class Compare, class RandomAccessIterator>
 inline void
-siftdown_heap_(_RandomAccessIterator first,
-               _RandomAccessIterator elt, _Compare comp,
-               typename std::iterator_traits<_RandomAccessIterator>::difference_type len)
+siftdown_heap_(RandomAccessIterator first,
+               RandomAccessIterator elt, Compare comp,
+               typename std::iterator_traits<RandomAccessIterator>::difference_type len)
 {
     sift_down_(first, comp, len, elt);
 }
 
-// Replace an element with a "worse" one (in _Compare terms) and call siftdown_heap()
+// Replace an element with a "worse" one (in Compare terms) and call siftdown_heap()
 // to restore the invariant.
-template <class _RandomAccessIterator, class _Compare>
+template <class RandomAccessIterator, class Compare>
 inline
 void
-siftdown(_RandomAccessIterator first, _RandomAccessIterator last,
-         _RandomAccessIterator elt, _Compare comp)
+siftdown(RandomAccessIterator first, RandomAccessIterator last,
+         RandomAccessIterator elt, Compare comp)
 {
     siftdown_heap_(first, elt, comp, last - first);
 }
 
 // make_heap
 
-template <class _RandomAccessIterator, class _Compare>
+template <class RandomAccessIterator, class Compare>
 void
-make(_RandomAccessIterator first, _RandomAccessIterator last, _Compare comp)
+make(RandomAccessIterator first, RandomAccessIterator last, Compare comp)
 {
-    typedef typename std::iterator_traits<_RandomAccessIterator>::difference_type difference_type;
+    typedef typename std::iterator_traits<RandomAccessIterator>::difference_type difference_type;
     difference_type n = last - first;
     if (n > 1)
     {
@@ -272,13 +272,13 @@ make(_RandomAccessIterator first, _RandomAccessIterator last, _Compare comp)
 
 // sort_heap
 
-template <class _Compare, class _RandomAccessIterator>
+template <class Compare, class RandomAccessIterator>
 void
-sort(_RandomAccessIterator first, _RandomAccessIterator last, _Compare comp)
+sort(RandomAccessIterator first, RandomAccessIterator last, Compare comp)
 {
-    typedef typename std::iterator_traits<_RandomAccessIterator>::difference_type difference_type;
+    typedef typename std::iterator_traits<RandomAccessIterator>::difference_type difference_type;
     for (difference_type n = last - first; n > 1; --last, --n)
-        pop_heap_<_Compare>(first, last, comp, n);
+        pop_heap_<Compare>(first, last, comp, n);
 }
 
 }
