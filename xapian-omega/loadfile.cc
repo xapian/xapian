@@ -110,13 +110,13 @@ load_file(const string& file_name, size_t max_to_read, int flags,
     while (n) {
         char blk[4096];
         unsigned read_size = unsigned(min(n, sizeof(blk)));
-        int c = read(fd, blk, read_size);
+        ssize_t c = read(fd, blk, read_size);
         if (c <= 0) {
             if (c == 0) break;
             if (errno == EINTR) continue;
             return false;
         }
-        output.append(blk, c);
+        output.append(blk, size_t(c));
         n -= c;
     }
 
