@@ -165,13 +165,13 @@ sift_down_(RandomAccessIterator first, Compare comp,
 
     // check if we are in heap-order
     if (comp(*child_i, *start))
-        // we are, start is larger than it's largest child
+        // we are, start is larger than its largest child
         return;
 
     value_type top(std::move(*start));
     do
     {
-        // we are not in heap-order, swap the parent with it's largest child
+        // we are not in heap-order, swap the parent with its largest child
         *start = std::move(*child_i);
         start = child_i;
 
