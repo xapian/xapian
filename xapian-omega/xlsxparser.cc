@@ -41,7 +41,8 @@ XlsxParser::opening_tag(const string &tag)
             mode = MODE_C_LITERAL;
             if (get_attribute("s", type)) {
                 unsigned long style_id = strtoul(type.c_str(), nullptr, 10);
-                if (date_style.find(style_id) != date_style.end()) {
+                if (unsigned(style_id) == style_id &&
+                    date_style.find(unsigned(style_id)) != date_style.end()) {
                     mode = MODE_C_DATE;
                 }
             }
