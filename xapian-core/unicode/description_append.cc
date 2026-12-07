@@ -26,8 +26,6 @@
 #include <string>
 #include <string_view>
 
-using namespace std;
-
 void
 description_append(std::string& desc, std::string_view s)
 {
