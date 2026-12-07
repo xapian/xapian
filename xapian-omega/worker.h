@@ -101,7 +101,7 @@ class Worker {
      *  @param mimetype         Mimetype of the file.
      *  @param[out] dump        Any body text.
      *  @param[out] title       The title of the document.
-     *  @param[out] keyword     Any keywords.
+     *  @param[out] keywords    Any keywords.
      *  @param[out] author      The author(s).
      *  @param[out] to          Direct recipients (To: in email).
      *  @param[out] cc          Additional recipients (Cc: in email).

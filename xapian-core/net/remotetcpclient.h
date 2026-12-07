@@ -68,9 +68,9 @@ class RemoteTcpClient : SOCKET_INITIALIZER_MIXIN public RemoteDatabase {
      *  Attempts to open a TCP/IP connection to xapian-tcpsrv running on port
      *  @a port of host @a hostname.
      *
-     *  @param timeout_connect  Timeout for trying to connect (in seconds).
-     *  @param timeout          Timeout during communication after successfully
+     *  @param timeout_         Timeout during communication after successfully
      *                          connecting (in seconds).
+     *  @param timeout_connect  Timeout for trying to connect (in seconds).
      *  @param writable         Is this a WritableDatabase?
      *  @param flags            Xapian::DB_RETRY_LOCK or 0.
      */

@@ -88,7 +88,7 @@ send_field(Field field, const char* data) {
 /** Respond with extracted data.
  *
  *  @param field    FIELD_* code
- *  @param data     field content as std::string
+ *  @param s        field content as std::string
  */
 inline void
 send_field(Field field, const std::string& s) {
