@@ -2,7 +2,7 @@
  * @brief Extract text and metadata using libe-book.
  */
 /* Copyright (C) 2019 Bruno Baruffaldi
- * Copyright (C) 2022,2023 Olly Betts
+ * Copyright (C) 2022,2023,2026 Olly Betts
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License as
@@ -28,8 +28,8 @@
 #include <librevenge-stream/librevenge-stream.h>
 #include <libe-book/libe-book.h>
 
-#define HANDLE_FIELD(START, END, FIELD, OUT...) \
-   handle_field((START), (END), (FIELD), (CONST_STRLEN(FIELD)), OUT)
+#define HANDLE_FIELD(START, END, FIELD, ...) \
+   handle_field((START), (END), (FIELD), (CONST_STRLEN(FIELD)), __VA_ARGS__)
 
 using libebook::EBOOKDocument;
 using namespace librevenge;

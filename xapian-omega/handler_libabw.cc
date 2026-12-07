@@ -3,7 +3,7 @@
  */
 /* Copyright (C) 2019 Bruno Baruffaldi
  * Copyright (C) 2020 Parth Kapadia
- * Copyright (C) 2022,2023 Olly Betts
+ * Copyright (C) 2022,2023,2026 Olly Betts
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License as
@@ -27,8 +27,8 @@
 #include <librevenge-stream/librevenge-stream.h>
 #include <libabw/libabw.h>
 
-#define HANDLE_FIELD(START, END, FIELD, OUT...) \
-   handle_field((START), (END), (FIELD), (CONST_STRLEN(FIELD)), OUT)
+#define HANDLE_FIELD(START, END, FIELD, ...) \
+   handle_field((START), (END), (FIELD), (CONST_STRLEN(FIELD)), __VA_ARGS__)
 
 using namespace librevenge;
 using namespace std;
