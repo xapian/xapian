@@ -92,7 +92,7 @@ prefix_needs_colon(const string & prefix, unsigned ch)
     return (len > 1 && prefix[len - 1] != ':');
 }
 
-const char * action_names[] = {
+static const char* action_names[] = {
     // Actions used internally:
     "bad",
     "new",
