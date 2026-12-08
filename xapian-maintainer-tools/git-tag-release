@@ -128,6 +128,11 @@ checksums=`cd "$RESULT" && sha256sum *.tar.*|grep -v '\.asc$'`
 echo "Checksums:"
 echo "$checksums"
 
+echo 'Hit enter to push branch and new tag'
+read dummy
+git push
+git push origin "$tag"
+
 cat <<END > tmp.msg
 From: Olly Betts <olly@survex.com>
 To: xapian-discuss@lists.xapian.org
@@ -184,7 +189,3 @@ Content-Type: application/pgp-signature; name="signature.asc"
 --=-=-=-=-=-=-=--
 END
 mutt -E -H tmp.msg
-echo 'Hit enter to push branch and new tag'
-read dummy
-git push
-git push origin "$tag"
