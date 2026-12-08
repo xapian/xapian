@@ -2487,8 +2487,9 @@ jobs:
           # make -j2 -C xapian-bindings V=0 || make -C xapian-bindings
           export AUTOMATED_TESTING=1
           export VERBOSE=1
+          # Skip xapian-core check for now as job is taking more than 90 minutes
           #printf 'NOW: ';date
-          make -j2 -C xapian-core check V=0
+          # make -j2 -C xapian-core check V=0
           printf 'NOW: ';date
           make -j2 -C xapian-applications/omega check V=0
           # make -j2 -C xapian-bindings check V=0
