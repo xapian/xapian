@@ -39,7 +39,7 @@ etc.
 Installation
 ============
 
-This version of the bindings only support PHP >= 8.0  If you need support
+This version of the bindings only support PHP >= 8.0.  If you need support
 for PHP 5.x or 7.x, you'll need to use Xapian 1.4.21 or earlier instead.
 
 If you want to install from source you'll need to `download the source
@@ -50,16 +50,20 @@ configure will automatically enable the PHP bindings, and
 ``make install`` will install the extension shared library in
 the location reported by ``php-config --extension-dir``.
 
-Check that php.ini has a line like ``extension_dir = "<location reported by php-config --extension-dir>"``.
+To tell PHP to load the xapian module, add this line to ``php.ini``::
 
-
-Then add this line to php.ini: ``extension=xapian``
+  extension=xapian
 
 If you're using PHP as a webserver module (e.g. mod_php with Apache), you
 may need to restart the webserver for this change to take effect.
 
+If the Xapian module isn't found, check that ``php.ini`` isn't overriding
+``extension_dir`` - look for a line starting ``extension_dir =``.  If
+there is one you'll either need to remove it, or move/copy the xapian
+module from where ``php-config --extension-dir`` reports to where ``extension_dir`` is set to.
+
 Previous versions of these bindings for PHP < 8 also required you to add
-``include&nbsp;"xapian.php"`` to your PHP scripts which use Xapian, but
+``include "xapian.php"`` to your PHP scripts which use Xapian, but
 this is not necessary with versions which support PHP8 (1.4.22 and newer).
 To write code which supports both you can use::
 
